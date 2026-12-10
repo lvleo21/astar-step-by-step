@@ -17,6 +17,16 @@ export const STRINGS = Object.freeze({
     u: 'Muro em U',
     empty: 'Vazio',
     swamp: 'Pântano',
+    maze: 'Labirinto',
+    city: 'Cidade',
+    beach: 'Praia',
+    random: 'Aleatório',
+  }),
+  /** "Mapas prontos" section of the settings panel (button labels come from maps). */
+  mapPicker: Object.freeze({
+    sectionTitle: 'Mapas prontos',
+    hint: 'Cada mapa mostra uma lição da busca. Trocar de mapa recoloca o explorador e a bandeira.',
+    freshHint: 'Gera um mapa novo a cada clique',
   }),
   strategies: Object.freeze({
     astar: 'A*',

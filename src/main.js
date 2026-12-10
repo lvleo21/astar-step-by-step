@@ -8,6 +8,7 @@ import { GameSection } from './ui/GameSection.js';
 import { GridLayout } from './ui/GridLayout.js';
 import { Hotbar } from './ui/Hotbar.js';
 import { KeyboardInput } from './ui/KeyboardInput.js';
+import { MapPicker } from './ui/MapPicker.js';
 import { NarratorPanel } from './ui/NarratorPanel.js';
 import { Palette } from './ui/Palette.js';
 import { PauseController } from './ui/PauseController.js';
@@ -34,7 +35,7 @@ function boot() {
   canvas.setAttribute('aria-label', STRINGS.canvasLabel);
 
   const { cols, rows } = GridLayout.fit(window.innerWidth, window.innerHeight);
-  // Initial map from ?map=<id> (until there is a map picker), else the U wall.
+  // Initial map from ?map=<id> (handy for manual checks), else the U wall.
   const requestedMap = new URLSearchParams(window.location.search).get('map');
   const map = requestedMap && MapCatalog.has(requestedMap) ? requestedMap : 'u';
   const game = new Game({ cols, rows, map, seed: 1 });
@@ -69,12 +70,14 @@ function boot() {
   stepHint.textContent = STRINGS.stepMode.sectionHint;
   stepSection.append(stepHint);
   const panelStep = new StepButton(game, stepSection);
+  const mapPicker = new MapPicker(game, settings.addSection('maps', STRINGS.mapPicker.sectionTitle));
   const pauseHud = new PauseHud(game, app);
   new PauseController(game, settings, keyboard).attach();
   const gameSection = new GameSection(game, settings);
 
   const loop = new GameLoop(game, renderer);
   loop.onFrame((snapshot) => narrator.update(snapshot));
+  loop.onFrame((snapshot) => mapPicker.update(snapshot));
   loop.onFrame((snapshot) => {
     pauseHud.update(snapshot);
     panelStep.update(snapshot);

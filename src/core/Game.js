@@ -122,10 +122,19 @@ export class Game extends EventEmitter {
     }
   }
 
-  /** Replace the map with a ready-made preset sized like the current grid. */
-  loadMap(id, { cols = this.#grid.cols, rows = this.#grid.rows, seed = this.#seed } = {}) {
-    this.#seed = seed;
-    this.#install(MapCatalog.build(id, cols, rows, seed), id);
+  /**
+   * Replace the map with a ready-made preset sized like the current grid.
+   * This is the single command that swaps in a preset (it emits mapLoaded):
+   * anything that must start over with a new map, like the undo history,
+   * resets here. Presets that build a new map on every load ('random') get a
+   * fresh seed drawn from the runtime Random unless `seed` is given, so the
+   * sequence of maps is still reproducible from the Game seed. Pause state is
+   * left as it was.
+   */
+  loadMap(id, { cols = this.#grid.cols, rows = this.#grid.rows, seed } = {}) {
+    if (seed !== undefined) this.#seed = seed;
+    const mapSeed = seed ?? (MapCatalog.freshSeedOnLoad(id) ? 1 + this.#random.int(2147483646) : this.#seed);
+    this.#install(MapCatalog.build(id, cols, rows, mapSeed), id);
   }
 
   /** @returns {boolean} whether the value changed */

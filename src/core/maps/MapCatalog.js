@@ -1,10 +1,14 @@
 import { Random } from '../Random.js';
+import { BeachMap } from './BeachMap.js';
+import { CityMap } from './CityMap.js';
 import { EmptyMap } from './EmptyMap.js';
+import { MazeMap } from './MazeMap.js';
+import { RandomMap } from './RandomMap.js';
 import { SwampMap } from './SwampMap.js';
 import { UWallMap } from './UWallMap.js';
 
 /** Every ready-made map, in the order the settings panel lists them. */
-const PRESETS = [new UWallMap(), new SwampMap(), new EmptyMap()];
+const PRESETS = [new UWallMap(), new MazeMap(), new SwampMap(), new EmptyMap(), new CityMap(), new BeachMap(), new RandomMap()];
 
 const BY_ID = new Map(PRESETS.map((preset) => [preset.id, preset]));
 
@@ -20,6 +24,11 @@ export const MapCatalog = Object.freeze({
 
   has(id) {
     return BY_ID.has(id);
+  },
+
+  /** Whether `id` builds a new map on every load (see MapPreset.freshSeedOnLoad). */
+  freshSeedOnLoad(id) {
+    return BY_ID.get(id)?.freshSeedOnLoad ?? false;
   },
 
   /**

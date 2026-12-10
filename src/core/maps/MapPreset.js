@@ -16,6 +16,14 @@ export class MapPreset {
   }
 
   /**
+   * Whether loading this preset again should draw a new seed (a different map
+   * on every load) instead of reusing the game's seed.
+   */
+  get freshSeedOnLoad() {
+    return false;
+  }
+
+  /**
    * @param {number} _cols
    * @param {number} _rows
    * @param {import('../Random.js').Random} _rng

@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import { Game } from '../src/core/Game.js';
+import { MapCatalog } from '../src/core/maps/MapCatalog.js';
 import { STRINGS } from '../src/i18n/strings.js';
 import { parseMap, recordEvents } from './helpers.js';
 
@@ -133,5 +134,21 @@ describe('Game: narrator', () => {
     game.pressDirection('right');
     game.tick(260);
     assert.equal(game.snapshot().narrator.id, id);
+  });
+});
+
+describe('Narrator: ready-made maps', () => {
+  it('keeps the intro on the first load and narrates later map loads with their lesson', () => {
+    const game = new Game({ cols: 29, rows: 17, map: 'u' });
+    assert.equal(game.snapshot().narrator.kind, 'intro');
+    game.loadMap('swamp');
+    const { narrator } = game.snapshot();
+    assert.equal(narrator.kind, 'map');
+    assert.ok(narrator.text.includes(STRINGS.maps.swamp));
+    assert.ok(narrator.text.includes(STRINGS.narrator.mapLessons.swamp));
+  });
+
+  it('has a lesson for every ready-made map', () => {
+    for (const id of MapCatalog.ids()) assert.ok(STRINGS.narrator.mapLessons[id], `missing lesson for ${id}`);
   });
 });

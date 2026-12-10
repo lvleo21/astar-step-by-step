@@ -227,6 +227,20 @@ export const STRINGS = Object.freeze({
     intro:
       'Leve o explorador azul até a bandeira âmbar com WASD ou as setas. A linha coral é a melhor rota, recalculada a cada passo; ' +
       'a onda mostra a ordem em que a busca examinou as casas: borda âmbar = na fila, escurecida = visitada.',
+    introTouch:
+      'Leve o explorador azul até a bandeira âmbar segurando as setas do direcional na tela. A linha coral é a melhor rota, recalculada a cada passo; ' +
+      'a onda mostra a ordem em que a busca examinou as casas: borda âmbar = na fila, escurecida = visitada.',
+    mapLoaded: ({ name, lesson }) => `Mapa ${name}. ${lesson}`,
+    /** What each ready-made map teaches, narrated when it is loaded. */
+    mapLessons: Object.freeze({
+      u: 'A bandeira está atrás de um muro em U: compare o A* com a gulosa, que corre para o alvo e entra na armadilha.',
+      maze: 'Num labirinto o palpite h quase não ajuda: veja a busca se espalhar pelos corredores até achar a saída.',
+      swamp: 'A lama custa 5: o A* só atravessa o pântano quando dar a volta sai mais caro.',
+      empty: 'Sem obstáculos, o A* vai quase reto até a bandeira; o Dijkstra se espalha em círculo.',
+      city: 'Ruas de estrada custam 0,5. Ligue "Palpite sem ajuste" para ver o A* errar quando o palpite exagera.',
+      beach: 'Areia custa 2, água 3 e lama 5: o A* pesa cada terreno para achar a rota mais barata.',
+      random: 'Um mapa novo e misturado a cada clique: experimente os três jeitos de procurar.',
+    }),
     terrainSlow: ({ name, cost, base }) =>
       `Você entrou na ${name}: atravessar cada casa custa ${cost} (a grama custa ${base}). ` +
       `Por isso você ficou mais lento, e a rota evita ${name} sempre que contornar sai mais barato.`,

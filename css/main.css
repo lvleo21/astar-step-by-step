@@ -121,6 +121,20 @@ body {
   box-shadow: 0 6px 20px rgba(0, 0, 0, .25);
   font-size: 14px;
   line-height: 1.45;
+  /* Long messages scroll instead of covering the field. */
+  display: flex;
+  flex-direction: column;
+  max-height: min(45vh, calc(100% - 24px));
+}
+
+.narrator__body {
+  min-height: 0;
+  overflow-y: auto;
+  scrollbar-width: thin;
+}
+
+.narrator__body[hidden] {
+  display: none;
 }
 
 .narrator.is-collapsed {

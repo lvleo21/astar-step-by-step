@@ -19,16 +19,16 @@ import { KeyboardInput } from './ui/KeyboardInput.js';
 import { MapPicker } from './ui/MapPicker.js';
 import { NarratorPanel } from './ui/NarratorPanel.js';
 import { Palette } from './ui/Palette.js';
+import { GearButton } from './ui/GearButton.js';
 import { PauseController } from './ui/PauseController.js';
 import { PauseHud } from './ui/PauseHud.js';
+import { PauseMenu } from './ui/PauseMenu.js';
 import { PointerPainter } from './ui/PointerPainter.js';
 import { ResizeController } from './ui/ResizeController.js';
 import { ScoreboardPanel } from './ui/ScoreboardPanel.js';
 import { SearchSettingsSection } from './ui/SearchSettingsSection.js';
-import { SettingsPanel } from './ui/SettingsPanel.js';
 import { SoundSection } from './ui/SoundSection.js';
 import { SoundToggles } from './ui/SoundToggles.js';
-import { StepButton } from './ui/StepButton.js';
 import { ThemeControl } from './ui/ThemeControl.js';
 import { ThemeController } from './ui/ThemeController.js';
 import { TouchDpad } from './ui/TouchDpad.js';
@@ -88,20 +88,17 @@ function boot() {
   if (saved?.narratorCollapsed != null) narrator.setCollapsed(saved.narratorCollapsed);
   const scoreboard = new ScoreboardPanel(narrator.body);
 
-  // Settings panel shell (other features add sections) and pause / step mode.
+  // Screens: the pause menu (settings tabs) follows game.screen; gear, Esc and P drive it.
   const app = document.getElementById('app');
-  const settings = new SettingsPanel(app);
-  new SearchSettingsSection(game, settings.addSection('search', STRINGS.searchSettings.sectionTitle));
-  const stepSection = settings.addSection('step', STRINGS.stepMode.sectionTitle);
-  const stepHint = document.createElement('p');
-  stepHint.className = 'settings__hint';
-  stepHint.textContent = STRINGS.stepMode.sectionHint;
-  stepSection.append(stepHint);
-  const panelStep = new StepButton(game, stepSection);
-  const mapPicker = new MapPicker(game, settings.addSection('maps', STRINGS.mapPicker.sectionTitle));
+  const tabs = STRINGS.pauseMenu.tabs;
+  const pauseMenu = new PauseMenu(game, app);
+  new SearchSettingsSection(game, pauseMenu.addTab('search', tabs.search));
+  const mapPicker = new MapPicker(game, pauseMenu.addTab('maps', tabs.maps));
+  const gameSection = new GameSection(game, pauseMenu.addTab('game', tabs.game));
+  const soundTab = pauseMenu.addTab('sound', tabs.sound);
+  const gear = new GearButton(game, app);
   const pauseHud = new PauseHud(game, app);
-  new PauseController(game, settings, keyboard).attach();
-  const gameSection = new GameSection(game, settings);
+  new PauseController(game, keyboard).attach();
   // Responsive grid: cell size control and refit on window / cell size changes.
   gameSection.addControl(new CellSizeControl(game).element);
   gameSection.addControl(new ThemeControl(game).element);
@@ -114,7 +111,7 @@ function boot() {
   const sfx = new Sfx(audio);
   new GameSoundCues(game, sfx).attach();
   const music = new MusicPlayer(audio, game).attach();
-  new SoundSection(game, settings.addSection('sound', STRINGS.sound.sectionTitle), { onEffectsPreview: () => sfx.preview() });
+  new SoundSection(game, soundTab, { onEffectsPreview: () => sfx.preview() });
   // Effects and music on/off beside the gear, always visible.
   new SoundToggles(game, app, { onEffectsOn: () => sfx.preview() });
 
@@ -122,10 +119,7 @@ function boot() {
   loop.onFrame((snapshot) => narrator.update(snapshot));
   loop.onFrame((snapshot) => mapPicker.update(snapshot));
   loop.onFrame((snapshot) => scoreboard.update(snapshot));
-  loop.onFrame((snapshot) => {
-    pauseHud.update(snapshot);
-    panelStep.update(snapshot);
-  });
+  loop.onFrame((snapshot) => pauseHud.update(snapshot));
   loop.onFrame((snapshot) => hotbar.update(snapshot));
   loop.onFrame((snapshot) => gameSection.update(snapshot));
   loop.onFrame((snapshot) => painter.update(snapshot));
@@ -134,7 +128,7 @@ function boot() {
   loop.start();
 
   // Handy for manual checks in the devtools console.
-  window.astar = { game, renderer, keyboard, loop, narrator, settings, hotbar, painter, gameSection, dpad };
+  window.astar = { game, renderer, keyboard, loop, narrator, pauseMenu, gear, hotbar, painter, gameSection, dpad };
   window.astar.resizer = resizer;
   Object.assign(window.astar, { audio, sfx, music });
   window.astar.theme = theme;

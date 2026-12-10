@@ -1,7 +1,7 @@
 import { STRINGS } from '../i18n/strings.js';
 
 /**
- * "Som" section of the settings panel: effects volume, background music
+ * "Som" tab of the pause menu: effects volume, background music
  * on/off and music volume. Every change goes through Game.setSetting (the
  * audio adapter follows the settings), and the controls follow
  * settingsChanged so they also reflect changes made elsewhere.
@@ -16,7 +16,7 @@ export class SoundSection {
 
   /**
    * @param {import('../core/Game.js').Game} game
-   * @param {HTMLElement} container section content from SettingsPanel.addSection
+   * @param {HTMLElement} container tab panel from PauseMenu.addTab
    * @param {{onEffectsPreview?: () => void}} [options] called when the player lets go of the
    *   effects slider, to play a sample at the new volume
    */

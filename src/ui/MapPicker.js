@@ -2,7 +2,7 @@ import { MapCatalog } from '../core/maps/MapCatalog.js';
 import { STRINGS } from '../i18n/strings.js';
 
 /**
- * "Mapas prontos" buttons in the settings panel: one per preset, in catalog
+ * "Mapas prontos" buttons in the "Mapas" tab of the pause menu: one per preset, in catalog
  * order. Clicking loads the map right away (the paused state is untouched);
  * aria-pressed follows snapshot.map, so it is also right when the map changes
  * by other means.

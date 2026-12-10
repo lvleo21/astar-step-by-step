@@ -2,8 +2,9 @@ import { STRINGS } from '../i18n/strings.js';
 import { StepButton } from './StepButton.js';
 
 /**
- * Small heads-up display shown only while the game is paused: a clear
- * "Pausado" badge, the step-mode progress, the Passo button and Continuar.
+ * Pause bar shown only in a light pause (paused with no screen open): a
+ * clear "Pausado" badge, the step-mode progress, the Passo button and
+ * Continuar.
  */
 export class PauseHud {
   #root;
@@ -46,12 +47,13 @@ export class PauseHud {
 
   /** Refresh from a Game snapshot; touches the DOM only when something changed. */
   update(snapshot) {
-    const { paused, searchStep } = snapshot;
+    const { searchStep } = snapshot;
+    const lightPause = snapshot.paused && snapshot.screen === null;
     this.#stepButton.update(snapshot);
-    const key = paused ? (searchStep ? `${searchStep.index}/${searchStep.total}` : '-') : '';
+    const key = lightPause ? (searchStep ? `${searchStep.index}/${searchStep.total}` : '-') : '';
     if (key === this.#lastKey) return;
     this.#lastKey = key;
-    this.#root.hidden = !paused;
+    this.#root.hidden = !lightPause;
     this.#progress.textContent = searchStep ? STRINGS.stepMode.progress({ index: searchStep.index + 1, total: searchStep.total }) : '';
     this.#progress.hidden = !searchStep;
   }

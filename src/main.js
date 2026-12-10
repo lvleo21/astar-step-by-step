@@ -33,6 +33,7 @@ import { SoundSection } from './ui/SoundSection.js';
 import { SoundToggles } from './ui/SoundToggles.js';
 import { ThemeControl } from './ui/ThemeControl.js';
 import { ThemeController } from './ui/ThemeController.js';
+import { TitleScreen } from './ui/TitleScreen.js';
 import { TouchDpad } from './ui/TouchDpad.js';
 import { ActorsLayer } from './ui/layers/ActorsLayer.js';
 import { BrushPreviewLayer } from './ui/layers/BrushPreviewLayer.js';
@@ -122,6 +123,9 @@ function boot() {
   // About screen: shown whenever 'about' is the top screen; Voltar / Esc go back.
   const about = new AboutScreen(game, app);
 
+  // Title screen: shown on every load (except ?map=) and from the menu's Tela inicial; Enter = Iniciar.
+  const titleScreen = new TitleScreen(game, app);
+
   const loop = new GameLoop(game, renderer);
   loop.onFrame((snapshot) => narrator.update(snapshot));
   loop.onFrame((snapshot) => mapPicker.update(snapshot));
@@ -141,6 +145,7 @@ function boot() {
   window.astar.theme = theme;
   window.astar.autoSave = autoSave;
   window.astar.about = about;
+  window.astar.titleScreen = titleScreen;
 }
 
 boot();

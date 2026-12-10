@@ -288,11 +288,13 @@ body {
 /*
  * Screens: a centred card over a translucent black backdrop that hides the
  * field (pause menu; the title screen, about and guide reuse it). The corner
- * buttons (z-index 3) stay above the backdrop. Narrow or short screens get a
- * full-screen card whose header leaves room for them.
+ * buttons (sound toggles and gear, z-index 3) stay above the backdrop, so
+ * the card always starts below their row. Narrow or short screens get a
+ * full-screen card whose header starts below that row.
  */
 .screen-backdrop {
-  --corner-controls-space: 64px;
+  /* Height of the corner buttons row: its top margin, 44px buttons and an 8px gap. */
+  --corner-row: calc(max(12px, env(safe-area-inset-top)) + 52px);
   position: absolute;
   inset: 0;
   z-index: 2;
@@ -300,7 +302,7 @@ body {
   grid-template: minmax(0, 1fr) / minmax(0, 1fr);
   place-items: center;
   padding:
-    max(16px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right))
+    var(--corner-row) max(16px, env(safe-area-inset-right))
     max(16px, env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left));
   background: var(--screen-backdrop);
   animation: screen-fade .18s ease-out;
@@ -475,8 +477,7 @@ body {
   }
 
   .screen-card__header {
-    padding-top: max(14px, env(safe-area-inset-top));
-    padding-right: calc(18px + var(--corner-controls-space));
+    padding-top: calc(var(--corner-row) + 4px);
   }
 
   .screen-card__button {

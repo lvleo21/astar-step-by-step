@@ -1,6 +1,7 @@
 import { Brush } from '../../core/Brush.js';
 import { PaintTool } from '../../core/PaintTool.js';
 import { TerrainCatalog } from '../../core/Terrain.js';
+import { Tool } from '../../core/Tool.js';
 
 /**
  * Creative mode: outlines the brush footprint under the pointer, tinted with
@@ -16,6 +17,7 @@ export class BrushPreviewLayer {
     const { settings } = snapshot;
     const cell = this.hoverCell();
     if (!settings.creative || cell < 0 || cell >= snapshot.cols * snapshot.rows) return;
+    if (!Tool.paints(settings.tool)) return;
     const cells = Brush.footprint(snapshot, cell, settings.brushSize);
     const first = view.rect(cells[0]);
     const last = view.rect(cells.at(-1));

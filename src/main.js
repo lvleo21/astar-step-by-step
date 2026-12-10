@@ -22,6 +22,8 @@ import { TouchDpad } from './ui/TouchDpad.js';
 import { ActorsLayer } from './ui/layers/ActorsLayer.js';
 import { BrushPreviewLayer } from './ui/layers/BrushPreviewLayer.js';
 import { CelebrationLayer } from './ui/layers/CelebrationLayer.js';
+import { FlagDragLayer } from './ui/layers/FlagDragLayer.js';
+import { MagnifierLayer } from './ui/layers/MagnifierLayer.js';
 import { ParticleLayer } from './ui/layers/ParticleLayer.js';
 import { RouteLayer } from './ui/layers/RouteLayer.js';
 import { SearchStepLayer } from './ui/layers/SearchStepLayer.js';
@@ -54,6 +56,8 @@ function boot() {
     .addLayer(new CelebrationLayer(game));
   const painter = new PointerPainter(game, renderer, canvas).attach();
   renderer.addLayer(new BrushPreviewLayer({ hoverCell: () => painter.hoverCell }));
+  renderer.addLayer(new MagnifierLayer());
+  renderer.addLayer(new FlagDragLayer({ dragCell: () => painter.flagDragCell, canPlace: (cell) => game.canPlaceFlag(cell) }));
 
   const keyboard = new KeyboardInput(game).attach();
   keyboard.bind('KeyC', () => game.setSetting('creative', !game.getSetting('creative')));

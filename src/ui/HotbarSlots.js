@@ -1,4 +1,5 @@
 import { PaintTool } from '../core/PaintTool.js';
+import { Tool } from '../core/Tool.js';
 import { STRINGS } from '../i18n/strings.js';
 
 /**
@@ -11,6 +12,8 @@ import { STRINGS } from '../i18n/strings.js';
  * @property {(settings: object) => boolean} selected whether the slot is highlighted
  * @property {(settings: object) => string} [variant] extra swatch modifier (hotbar__swatch--<variant>)
  * @property {(game: import('../core/Game.js').Game) => void} activate
+ * @property {{code: string, ctrl?: boolean, shift?: boolean, repeat?: boolean}[]} [shortcuts] extra key combos
+ * @property {(snapshot: object) => boolean} [enabled] whether the button can be used (default: always)
  */
 
 /**
@@ -22,7 +25,7 @@ export class HotbarSlots {
   /** @returns {HotbarSlot[]} */
   static defaults() {
     const t = STRINGS.creative;
-    const tools = PaintTool.IDS.map((tool, i) => ({
+    const tools = Tool.IDS.map((tool, i) => ({
       id: tool,
       group: 'tools',
       code: `Digit${i + 1}`,
@@ -46,6 +49,31 @@ export class HotbarSlots {
           const next = sizes[(sizes.indexOf(game.getSetting('brushSize')) + 1) % sizes.length];
           game.setSetting('brushSize', next);
         },
+      },
+      {
+        id: 'undo',
+        group: 'actions',
+        code: null,
+        keyLabel: 'Ctrl+Z',
+        shortcuts: [{ code: 'KeyZ', ctrl: true, repeat: true }],
+        label: () => t.undo,
+        selected: () => false,
+        enabled: (snapshot) => snapshot.canUndo,
+        activate: (game) => game.undo(),
+      },
+      {
+        id: 'redo',
+        group: 'actions',
+        code: null,
+        keyLabel: 'Ctrl+Y',
+        shortcuts: [
+          { code: 'KeyY', ctrl: true, repeat: true },
+          { code: 'KeyZ', ctrl: true, shift: true, repeat: true },
+        ],
+        label: () => t.redo,
+        selected: () => false,
+        enabled: (snapshot) => snapshot.canRedo,
+        activate: (game) => game.redo(),
       },
       {
         id: 'clear',

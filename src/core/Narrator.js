@@ -6,7 +6,7 @@ import { Terrain, TerrainCatalog } from './Terrain.js';
 /**
  * @typedef {object} NarratorMessage
  * @property {number} id increases every time the text changes (adapters re-render on change)
- * @property {string} kind what produced it: 'intro' | 'terrain' | 'route' | 'noPath' | 'flagCaptured' | 'compare'
+ * @property {string} kind what produced it: 'intro' | 'terrain' | 'route' | 'noPath' | 'flagCaptured' | 'compare' | 'magnifier'
  *   (search settings changes are narrated as 'route': they explain why the route was recomputed)
  * @property {string} text PT-BR message
  */
@@ -42,6 +42,7 @@ export class Narrator {
       const message = this.#commentary.comment(payload);
       if (message) this.#say(message.kind, message.text);
     });
+    source.on('cellInspected', (payload) => this.#onCellInspected(payload));
   }
 
   /** @returns {NarratorMessage} */
@@ -117,5 +118,17 @@ export class Narrator {
       if (isLast && !found) text += t.exhausted;
     }
     this.#say('step', text);
+  }
+
+  /** Magnifier over a cell: its g + h = f in the current search, or why it has none. */
+  #onCellInspected({ x, y, key, walkable, reached, examined, g, h, f }) {
+    const t = STRINGS.magnifier;
+    const d = NumberFormat.decimal;
+    const where = { x: x + 1, y: y + 1, name: STRINGS.terrain[key] ?? key };
+    let text;
+    if (!walkable) text = t.wall(where);
+    else if (!reached) text = t.unreached({ ...where, h: d(h) });
+    else text = t.reached({ ...where, g: d(g), h: d(h), f: d(f) }) + (examined ? t.examined : t.queued);
+    this.#say('magnifier', text);
   }
 }

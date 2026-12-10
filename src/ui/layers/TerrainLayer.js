@@ -1,4 +1,5 @@
 import { Terrain, TerrainCatalog } from '../../core/Terrain.js';
+import { TerrainPainters } from './TerrainPainters.js';
 
 /**
  * Tiles: grass with a two-tone checker for texture, stone walls with a
@@ -10,7 +11,7 @@ export class TerrainLayer {
   #tone = null;
   #toneSize = 0;
 
-  /** @type {Record<number, (view: any, rect: any, cell: number) => void>} */
+  /** @type {Record<number, (view: any, rect: any, cell: number, grid: any) => void>} */
   #painters = {
     [Terrain.GRASS]: (view, r, cell) => {
       view.ctx.fillStyle = view.palette.get(this.#toneOf(cell) ? 'grass2' : 'grass');
@@ -25,6 +26,7 @@ export class TerrainLayer {
       ctx.fillStyle = 'rgba(0,0,0,.28)';
       ctx.fillRect(r.x, r.y + r.h * 0.8, r.w, r.h * 0.2);
     },
+    ...TerrainPainters.all(),
   };
 
   draw(view, snapshot) {
@@ -33,7 +35,7 @@ export class TerrainLayer {
     for (let cell = 0; cell < grid.size; cell++) {
       const terrain = grid.get(cell);
       const painter = this.#painters[terrain] ?? this.#defaultPainter(terrain);
-      painter(view, view.rect(cell), cell);
+      painter(view, view.rect(cell), cell, grid);
     }
     this.#drawGridLines(view);
   }

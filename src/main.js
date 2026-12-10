@@ -3,13 +3,16 @@ import { GameSoundCues } from './audio/GameSoundCues.js';
 import { MusicPlayer } from './audio/MusicPlayer.js';
 import { Sfx } from './audio/Sfx.js';
 import { Game } from './core/Game.js';
+import { Settings } from './core/Settings.js';
 import { MapCatalog } from './core/maps/MapCatalog.js';
 import { STRINGS } from './i18n/strings.js';
+import { AutoSave } from './ui/AutoSave.js';
 import { CanvasRenderer } from './ui/CanvasRenderer.js';
 import { CellSizeControl } from './ui/CellSizeControl.js';
 import { ExplorerJolt } from './ui/ExplorerJolt.js';
 import { GameLoop } from './ui/GameLoop.js';
 import { GameSection } from './ui/GameSection.js';
+import { GameStorage } from './ui/GameStorage.js';
 import { GridLayout } from './ui/GridLayout.js';
 import { Hotbar } from './ui/Hotbar.js';
 import { KeyboardInput } from './ui/KeyboardInput.js';
@@ -25,6 +28,8 @@ import { SearchSettingsSection } from './ui/SearchSettingsSection.js';
 import { SettingsPanel } from './ui/SettingsPanel.js';
 import { SoundSection } from './ui/SoundSection.js';
 import { StepButton } from './ui/StepButton.js';
+import { ThemeControl } from './ui/ThemeControl.js';
+import { ThemeController } from './ui/ThemeController.js';
 import { TouchDpad } from './ui/TouchDpad.js';
 import { ActorsLayer } from './ui/layers/ActorsLayer.js';
 import { BrushPreviewLayer } from './ui/layers/BrushPreviewLayer.js';
@@ -46,11 +51,16 @@ function boot() {
   const canvas = /** @type {HTMLCanvasElement} */ (document.getElementById('field'));
   canvas.setAttribute('aria-label', STRINGS.canvasLabel);
 
-  const { cols, rows } = GridLayout.fit(window.innerWidth, window.innerHeight);
-  // Initial map from ?map=<id> (handy for manual checks), else the U wall.
+  // Saved settings first: the cell size decides the grid size the saved map must match.
+  const storage = new GameStorage();
+  const saved = storage.load();
+  const savedSettings = saved?.settings ?? {};
+  const { cols, rows } = GridLayout.fit(window.innerWidth, window.innerHeight, new Settings(savedSettings).get('cellSize'));
+  // Initial map from ?map=<id> (handy for manual checks), else the saved map when it fits, else the U wall.
   const requestedMap = new URLSearchParams(window.location.search).get('map');
   const map = requestedMap && MapCatalog.has(requestedMap) ? requestedMap : 'u';
-  const game = new Game({ cols, rows, map, seed: 1 });
+  const state = map === requestedMap ? { flagsCaptured: saved?.game?.flagsCaptured } : saved?.game;
+  const game = new Game({ cols, rows, map, seed: 1, settings: savedSettings, state });
 
   const palette = new Palette();
   const renderer = new CanvasRenderer(canvas, palette)
@@ -70,10 +80,11 @@ function boot() {
   keyboard.bind('KeyC', () => game.setSetting('creative', !game.getSetting('creative')));
   const hotbar = new Hotbar(document.getElementById('app'), game).bindKeys(keyboard);
 
-  const retheme = () => palette.refresh();
-  window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', retheme);
+  // Theme setting → data-theme on <html>; the palette is re-read on every theme change.
+  const theme = new ThemeController(game, palette).attach();
 
   const narrator = new NarratorPanel(document.getElementById('app'));
+  if (saved?.narratorCollapsed != null) narrator.setCollapsed(saved.narratorCollapsed);
   const scoreboard = new ScoreboardPanel(narrator.body);
 
   // Settings panel shell (other features add sections) and pause / step mode.
@@ -92,7 +103,10 @@ function boot() {
   const gameSection = new GameSection(game, settings);
   // Responsive grid: cell size control and refit on window / cell size changes.
   gameSection.addControl(new CellSizeControl(game).element);
+  gameSection.addControl(new ThemeControl(game).element);
   const resizer = new ResizeController(game, app).attach();
+  // Persistence: settings, map, flags captured and narrator state, saved on changes.
+  const autoSave = new AutoSave(game, storage, { narrator }).attach();
 
   // Sound: nothing plays before the first key or touch (autoplay rules).
   const audio = new AudioEngine().bindSettings(game).unlockOn(window);
@@ -120,6 +134,8 @@ function boot() {
   window.astar = { game, renderer, keyboard, loop, narrator, settings, hotbar, painter, gameSection, dpad };
   window.astar.resizer = resizer;
   Object.assign(window.astar, { audio, sfx, music });
+  window.astar.theme = theme;
+  window.astar.autoSave = autoSave;
 }
 
 boot();

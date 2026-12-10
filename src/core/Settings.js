@@ -10,6 +10,9 @@ import { Tool } from './Tool.js';
 /** Cell sizes the player can pick (target CSS pixels per cell; the grid is fitted to the window). */
 export const CELL_SIZES = Object.freeze([32, 40, 52, 64]);
 
+/** Colour themes: follow the system (prefers-color-scheme) or force light / dark. */
+export const THEMES = Object.freeze(['system', 'light', 'dark']);
+
 /**
  * Game settings with defaults and validation. Each key declares its default
  * and a validator; unknown keys and invalid values are rejected.
@@ -29,6 +32,8 @@ const SCHEMA = Object.freeze({
   },
   // Target cell size in CSS pixels; the resize adapter refits the grid when it changes.
   cellSize: { default: 40, valid: (v) => CELL_SIZES.includes(v) },
+  // Colour theme (read by the theme adapter only).
+  theme: { default: 'system', valid: (v) => THEMES.includes(v) },
   // Sound (read by the audio adapter only): effects volume, background music switch and volume.
   sfxVolume: { default: 0.6, valid: (v) => isUnitVolume(v) },
   musicEnabled: { default: false, valid: (v) => typeof v === 'boolean' },

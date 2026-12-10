@@ -17,6 +17,8 @@
 //   (touch steps use Input.dispatchTouchEvent; pass --touch for pointer: coarse and a mobile viewport)
 //   {"eval": "js expression"}          prints JSON result
 //   {"screenshot": "/abs/path.png"}
+//   {"colorScheme": "dark"}            emulate prefers-color-scheme ("light" | "dark" | "" to reset)
+//   {"reload": true}                   reload the page and wait for load (same profile: localStorage is kept)
 // Prints console messages and uncaught exceptions at the end. Exit code 2 if any exception.
 import { spawn } from 'node:child_process';
 import { existsSync, mkdtempSync, readdirSync, writeFileSync } from 'node:fs';
@@ -72,7 +74,8 @@ listeners.push((msg) => {
 await page('Runtime.enable'); await page('Page.enable'); await page('Log.enable');
 await page('Emulation.setDeviceMetricsOverride', { width: size[0], height: size[1], deviceScaleFactor: 1, mobile: touch });
 if (touch) { await page('Emulation.setTouchEmulationEnabled', { enabled: true, maxTouchPoints: 5 }); await page('Emulation.setEmitTouchEventsForMouse', { enabled: true, configuration: 'mobile' }); }
-const loaded = new Promise((r) => listeners.push((m) => m.sessionId === sessionId && m.method === 'Page.loadEventFired' && r()));
+const nextLoad = () => new Promise((r) => listeners.push((m) => m.sessionId === sessionId && m.method === 'Page.loadEventFired' && r()));
+const loaded = nextLoad();
 await page('Page.navigate', { url });
 await loaded;
 await sleep(400);
@@ -105,6 +108,8 @@ for (const step of steps) {
   else if ('touchCancel' in step) await touchEvent('touchCancel');
   else if ('touchDrag' in step) { const [[x1, y1], [x2, y2]] = step.touchDrag; const n = step.steps ?? 10; await touchEvent('touchStart', [[x1, y1]]); for (let i = 1; i <= n; i++) await touchEvent('touchMove', [[x1 + ((x2 - x1) * i) / n, y1 + ((y2 - y1) * i) / n]]); await touchEvent('touchEnd'); }
   else if ('eval' in step) { const r = await page('Runtime.evaluate', { expression: step.eval, returnByValue: true, awaitPromise: true }); console.log('[eval]', JSON.stringify(r.result.value ?? r.exceptionDetails?.exception?.description ?? r.result.description)); }
+  else if ('colorScheme' in step) await page('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-color-scheme', value: step.colorScheme }] });
+  else if ('reload' in step) { const reloaded = nextLoad(); await page('Page.reload', {}); await reloaded; await sleep(400); }
   else if ('screenshot' in step) { const { data } = await page('Page.captureScreenshot', { format: 'png' }); writeFileSync(step.screenshot, Buffer.from(data, 'base64')); console.log('[screenshot]', step.screenshot); }
 }
 for (const line of logs) console.log(line);

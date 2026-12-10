@@ -19,6 +19,7 @@ export class NarratorPanel {
   #flags;
   #flagsValue;
   #lastFlags = 0;
+  #collapseListeners = [];
 
   /** @param {HTMLElement} container element the panel is appended to */
   constructor(container) {
@@ -82,6 +83,12 @@ export class NarratorPanel {
     this.#toggle.setAttribute('aria-label', collapsed ? t.expand : t.collapse);
     this.#toggle.title = collapsed ? t.expand : t.collapse;
     this.#toggle.textContent = collapsed ? '▸' : '▾';
+    for (const listener of this.#collapseListeners) listener(collapsed);
+  }
+
+  /** Call `listener(collapsed)` after every setCollapsed() (e.g. to save the preference). */
+  onCollapsedChange(listener) {
+    this.#collapseListeners.push(listener);
   }
 
   /** Refresh from a Game snapshot; touches the DOM only when something changed. */

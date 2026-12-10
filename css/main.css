@@ -463,11 +463,11 @@ body {
   background: rgba(255, 255, 255, .1);
 }
 
-/* Paused HUD: top right, next to the gear. */
+/* Paused HUD: top right, left of the sound buttons and the gear. */
 .pause-hud {
   position: absolute;
   top: max(12px, env(safe-area-inset-top));
-  right: calc(max(12px, env(safe-area-inset-right)) + 52px);
+  right: calc(max(12px, env(safe-area-inset-right)) + 160px);
   z-index: 1;
   display: flex;
   align-items: center;
@@ -644,7 +644,7 @@ body {
 }
 
 /* Narrow screens: the narrator takes the top, so the HUD becomes a bottom bar. */
-@media (max-width: 900px) {
+@media (max-width: 1040px) {
   .pause-hud {
     top: auto;
     right: max(12px, env(safe-area-inset-right));
@@ -657,10 +657,11 @@ body {
   }
 }
 
-/* Leave room for the gear beside the narrator on phones. */
-@media (max-width: 420px) {
+/* Phones: the sound buttons and the gear keep the top row, the narrator goes below them. */
+@media (max-width: 540px) {
   .narrator {
-    width: calc(100vw - 24px - 52px);
+    top: calc(max(12px, env(safe-area-inset-top)) + 52px);
+    width: calc(100vw - 24px);
   }
 }
 

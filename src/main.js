@@ -2,6 +2,7 @@ import { Game } from './core/Game.js';
 import { MapCatalog } from './core/maps/MapCatalog.js';
 import { STRINGS } from './i18n/strings.js';
 import { CanvasRenderer } from './ui/CanvasRenderer.js';
+import { CellSizeControl } from './ui/CellSizeControl.js';
 import { ExplorerJolt } from './ui/ExplorerJolt.js';
 import { GameLoop } from './ui/GameLoop.js';
 import { GameSection } from './ui/GameSection.js';
@@ -14,6 +15,7 @@ import { Palette } from './ui/Palette.js';
 import { PauseController } from './ui/PauseController.js';
 import { PauseHud } from './ui/PauseHud.js';
 import { PointerPainter } from './ui/PointerPainter.js';
+import { ResizeController } from './ui/ResizeController.js';
 import { ScoreboardPanel } from './ui/ScoreboardPanel.js';
 import { SearchSettingsSection } from './ui/SearchSettingsSection.js';
 import { SettingsPanel } from './ui/SettingsPanel.js';
@@ -83,6 +85,9 @@ function boot() {
   const pauseHud = new PauseHud(game, app);
   new PauseController(game, settings, keyboard).attach();
   const gameSection = new GameSection(game, settings);
+  // Responsive grid: cell size control and refit on window / cell size changes.
+  gameSection.addControl(new CellSizeControl(game).element);
+  const resizer = new ResizeController(game, app).attach();
 
   const loop = new GameLoop(game, renderer);
   loop.onFrame((snapshot) => narrator.update(snapshot));
@@ -101,6 +106,7 @@ function boot() {
 
   // Handy for manual checks in the devtools console.
   window.astar = { game, renderer, keyboard, loop, narrator, settings, hotbar, painter, gameSection, dpad };
+  window.astar.resizer = resizer;
 }
 
 boot();

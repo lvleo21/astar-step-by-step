@@ -196,6 +196,22 @@ export const STRINGS = Object.freeze({
       right: 'Andar para a direita',
     }),
   }),
+  /** Responsive grid: cell size control ("Jogo" section) and the notice shown when a drawn map no longer fits. */
+  resize: Object.freeze({
+    cellSize: 'Tamanho da casa',
+    cellSizeHint: 'Casas maiores deixam o mapa com menos colunas e linhas.',
+    cellSizes: Object.freeze({
+      32: 'Pequena',
+      40: 'Média',
+      52: 'Grande',
+      64: 'Enorme',
+    }),
+    notice: 'A janela mudou de tamanho: refazer o mapa?',
+    detail: ({ cols, rows }) => `Refazer gera o mapa pronto com ${cols} × ${rows} casas e apaga o seu desenho.`,
+    rebuild: 'Refazer mapa',
+    keep: 'Manter',
+    keepLabel: 'Manter o desenho atual, esticado na janela',
+  }),
   /** Magnifier narration (creative mode). Templates take already formatted values; x and y count from 1. */
   magnifier: Object.freeze({
     wall: ({ x, y }) => `Lupa na casa (${x}, ${y}): parede, bloqueada. Nenhuma busca entra nela, então ela não tem g nem f.`,

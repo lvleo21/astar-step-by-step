@@ -166,6 +166,13 @@ export const STRINGS = Object.freeze({
     title: 'Jogo',
     creative: 'Modo criativo',
     creativeHint: 'Mostra a barra de ferramentas para pintar terrenos no mapa (tecla C).',
+    theme: 'Tema',
+    themeHint: 'Sistema segue o tema claro ou escuro do seu aparelho.',
+    themes: Object.freeze({
+      system: 'Sistema',
+      light: 'Claro',
+      dark: 'Escuro',
+    }),
   }),
   /** "Som" section of the settings panel. */
   sound: Object.freeze({

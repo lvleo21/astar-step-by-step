@@ -25,6 +25,8 @@ import { SearchSettingsSection } from './ui/SearchSettingsSection.js';
 import { SettingsPanel } from './ui/SettingsPanel.js';
 import { SoundSection } from './ui/SoundSection.js';
 import { StepButton } from './ui/StepButton.js';
+import { ThemeControl } from './ui/ThemeControl.js';
+import { ThemeController } from './ui/ThemeController.js';
 import { TouchDpad } from './ui/TouchDpad.js';
 import { ActorsLayer } from './ui/layers/ActorsLayer.js';
 import { BrushPreviewLayer } from './ui/layers/BrushPreviewLayer.js';
@@ -70,8 +72,8 @@ function boot() {
   keyboard.bind('KeyC', () => game.setSetting('creative', !game.getSetting('creative')));
   const hotbar = new Hotbar(document.getElementById('app'), game).bindKeys(keyboard);
 
-  const retheme = () => palette.refresh();
-  window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', retheme);
+  // Theme setting → data-theme on <html>; the palette is re-read on every theme change.
+  const theme = new ThemeController(game, palette).attach();
 
   const narrator = new NarratorPanel(document.getElementById('app'));
   const scoreboard = new ScoreboardPanel(narrator.body);
@@ -92,6 +94,7 @@ function boot() {
   const gameSection = new GameSection(game, settings);
   // Responsive grid: cell size control and refit on window / cell size changes.
   gameSection.addControl(new CellSizeControl(game).element);
+  gameSection.addControl(new ThemeControl(game).element);
   const resizer = new ResizeController(game, app).attach();
 
   // Sound: nothing plays before the first key or touch (autoplay rules).
@@ -120,6 +123,7 @@ function boot() {
   window.astar = { game, renderer, keyboard, loop, narrator, settings, hotbar, painter, gameSection, dpad };
   window.astar.resizer = resizer;
   Object.assign(window.astar, { audio, sfx, music });
+  window.astar.theme = theme;
 }
 
 boot();

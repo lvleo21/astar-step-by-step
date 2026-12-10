@@ -1,9 +1,9 @@
 import { STRINGS } from '../i18n/strings.js';
 
 /**
- * "Jogo" section of the settings panel: general game options. For now the
- * creative-mode switch (same as the C key); later features (cell size,
- * theme) append their controls through addControl().
+ * "Jogo" tab of the pause menu: general game options. The creative-mode
+ * switch (same as the C key); other features (cell size, theme) append
+ * their controls through addControl().
  */
 export class GameSection {
   #game;
@@ -12,11 +12,11 @@ export class GameSection {
 
   /**
    * @param {import('../core/Game.js').Game} game
-   * @param {import('./SettingsPanel.js').SettingsPanel} panel
+   * @param {HTMLElement} container tab panel from PauseMenu.addTab
    */
-  constructor(game, panel) {
+  constructor(game, container) {
     this.#game = game;
-    this.#container = panel.addSection('game', STRINGS.gameSection.title);
+    this.#container = container;
     this.#creative = this.addCheckbox(STRINGS.gameSection.creative, STRINGS.gameSection.creativeHint, (checked) =>
       game.setSetting('creative', checked),
     );

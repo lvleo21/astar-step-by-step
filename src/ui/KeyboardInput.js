@@ -1,7 +1,9 @@
 /**
  * Translates WASD / arrow keys into Game direction commands. Holding is
  * handled by the core, so OS key-repeat events are ignored. Other modules
- * can register extra shortcuts with bind().
+ * can register extra shortcuts with bind(). While a screen is open (pause
+ * menu...) the keys belong to it: only shortcuts bound with `onScreens` run
+ * and direction keys keep their default action.
  */
 export class KeyboardInput {
   static DIRECTION_KEYS = Object.freeze({
@@ -49,11 +51,12 @@ export class KeyboardInput {
    * `repeat` is true) and the default browser action is prevented.
    * @param {string} code KeyboardEvent.code, e.g. 'KeyP' or 'Escape'
    * @param {(event: KeyboardEvent) => void} handler
-   * @param {{ctrl?: boolean, shift?: boolean, repeat?: boolean}} [options] a `shift` binding wins over
-   *   the plain one while Shift is held; without one, Shift is ignored
+   * @param {{ctrl?: boolean, shift?: boolean, repeat?: boolean, onScreens?: boolean}} [options] a `shift`
+   *   binding wins over the plain one while Shift is held; without one, Shift is ignored. `onScreens`
+   *   keeps the shortcut working while a screen is open
    */
-  bind(code, handler, { ctrl = false, shift = false, repeat = false } = {}) {
-    this.#shortcuts.set(KeyboardInput.#shortcutId(code, ctrl, shift), { handler, repeat });
+  bind(code, handler, { ctrl = false, shift = false, repeat = false, onScreens = false } = {}) {
+    this.#shortcuts.set(KeyboardInput.#shortcutId(code, ctrl, shift), { handler, repeat, onScreens });
     return this;
   }
 
@@ -71,6 +74,7 @@ export class KeyboardInput {
     const shortcut =
       (event.shiftKey && this.#shortcuts.get(KeyboardInput.#shortcutId(event.code, ctrl, true))) ||
       this.#shortcuts.get(KeyboardInput.#shortcutId(event.code, ctrl));
+    if (this.#game.screen !== null && !shortcut?.onScreens) return;
     if (shortcut) {
       event.preventDefault();
       if (!event.repeat || shortcut.repeat) shortcut.handler(event);

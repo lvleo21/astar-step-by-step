@@ -1,45 +1,33 @@
+import { Screen } from '../core/Screen.js';
+
 /**
- * Wires pausing to the player's controls:
- * - opening the settings panel pauses and closing it resumes, unless the
- *   player had already paused before opening it (then it stays paused);
- * - Esc closes the panel when it is open, otherwise toggles the pause;
- * - P toggles the pause without opening the panel;
+ * Keyboard shortcuts for screens and pausing (the rules live in Game):
+ * - Esc goes back when a screen is open, otherwise opens the pause menu
+ *   (also from a light pause);
+ * - P toggles the light pause, only when no screen is open;
  * - → steps the search while paused (holding it repeats) and walks right
  *   otherwise.
  */
 export class PauseController {
   #game;
-  #panel;
   #keyboard;
-  #pausedByPanel = false;
 
   /**
    * @param {import('../core/Game.js').Game} game
-   * @param {import('./SettingsPanel.js').SettingsPanel} panel
    * @param {import('./KeyboardInput.js').KeyboardInput} keyboard
    */
-  constructor(game, panel, keyboard) {
+  constructor(game, keyboard) {
     this.#game = game;
-    this.#panel = panel;
     this.#keyboard = keyboard;
   }
 
   attach() {
-    this.#panel.onToggle((open) => (open ? this.#onPanelOpened() : this.#onPanelClosed()));
+    const game = this.#game;
     this.#keyboard
-      .bind('Escape', () => (this.#panel.isOpen ? this.#panel.close() : this.#game.togglePause()))
-      .bind('KeyP', () => this.#game.togglePause())
+      .bind('Escape', () => (game.screen ? game.back() : game.openScreen(Screen.MENU)), { onScreens: true })
+      .bind('KeyP', () => game.togglePause())
       .bind('ArrowRight', (event) => this.#onArrowRight(event), { repeat: true });
     return this;
-  }
-
-  #onPanelOpened() {
-    this.#pausedByPanel = this.#game.pause();
-  }
-
-  #onPanelClosed() {
-    if (this.#pausedByPanel) this.#game.resume();
-    this.#pausedByPanel = false;
   }
 
   /** The binding replaces KeyboardInput's own → handling, so walk right here when running. */

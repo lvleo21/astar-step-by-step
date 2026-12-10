@@ -22,6 +22,9 @@
   --blue: #2f7bf6;
   --overlay: light-dark(rgba(20, 33, 27, .78), rgba(10, 20, 16, .80));
   --overlay-line: rgba(255, 255, 255, .14);
+  /* Screens (pause menu...): translucent black over the field and the card on top of it. */
+  --screen-backdrop: rgba(0, 0, 0, .72);
+  --screen-card: light-dark(rgba(20, 33, 27, .94), rgba(10, 20, 16, .95));
 
   /* Field (read by the canvas) */
   --grass: light-dark(#a8d08c, #4b7a43);
@@ -245,7 +248,7 @@ body {
   font-variant-numeric: tabular-nums;
 }
 
-/* Settings: gear in the top-right corner and the drawer it opens below it. */
+/* Gear in the top-right corner: opens the pause menu, above its backdrop. */
 .settings-gear {
   position: absolute;
   top: max(12px, env(safe-area-inset-top));
@@ -282,84 +285,204 @@ body {
   border-color: var(--amber);
 }
 
-.settings {
+/*
+ * Screens: a centred card over a translucent black backdrop that hides the
+ * field (pause menu; the title screen, about and guide reuse it). The corner
+ * buttons (sound toggles and gear, z-index 3) stay above the backdrop, so
+ * the card always starts below their row. Narrow or short screens get a
+ * full-screen card whose header starts below that row.
+ */
+.screen-backdrop {
+  /* Height of the corner buttons row: its top margin, 44px buttons and an 8px gap. */
+  --corner-row: calc(max(12px, env(safe-area-inset-top)) + 52px);
   position: absolute;
-  top: calc(max(12px, env(safe-area-inset-top)) + 52px);
-  right: max(12px, env(safe-area-inset-right));
+  inset: 0;
   z-index: 2;
-  display: flex;
-  flex-direction: column;
-  width: min(360px, calc(100vw - 24px));
-  max-height: calc(100% - max(12px, env(safe-area-inset-top)) - 64px);
-  border: 1px solid var(--overlay-line);
-  border-top: 4px solid var(--amber);
-  border-radius: 10px;
-  background: var(--overlay);
-  color: var(--band-ink);
-  backdrop-filter: blur(8px);
-  -webkit-backdrop-filter: blur(8px);
-  box-shadow: 0 10px 30px rgba(0, 0, 0, .35);
-  font-size: 14px;
-  line-height: 1.45;
-  animation: settings-in .18s ease-out;
+  display: grid;
+  grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+  place-items: center;
+  padding:
+    var(--corner-row) max(16px, env(safe-area-inset-right))
+    max(16px, env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left));
+  background: var(--screen-backdrop);
+  animation: screen-fade .18s ease-out;
 }
 
-.settings[hidden] {
+.screen-backdrop[hidden] {
   display: none;
 }
 
-@keyframes settings-in {
-  from { opacity: 0; transform: translateY(-6px); }
+.screen-card {
+  display: flex;
+  flex-direction: column;
+  width: min(580px, 100%);
+  max-height: 100%;
+  border: 1px solid var(--overlay-line);
+  border-top: 4px solid var(--amber);
+  border-radius: 12px;
+  background: var(--screen-card);
+  color: var(--band-ink);
+  box-shadow: 0 16px 48px rgba(0, 0, 0, .45);
+  font-size: 14px;
+  line-height: 1.45;
+  outline: none;
+  animation: screen-card-in .2s ease-out;
+}
+
+/* Tabbed cards keep one height, so switching tabs does not make the card jump. */
+.screen-card:has(.tabs) {
+  height: min(640px, 100%);
+}
+
+@keyframes screen-fade {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes screen-card-in {
+  from { opacity: 0; transform: translateY(8px) scale(.98); }
   to { opacity: 1; transform: none; }
 }
 
-.settings__header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  padding: 10px 12px;
-  border-bottom: 1px solid var(--overlay-line);
+.screen-card__header {
+  padding: 14px 18px 10px;
 }
 
-.settings__title {
+.screen-card__title {
   margin: 0;
-  font: 600 18px/1.2 var(--font-title);
-  letter-spacing: .02em;
+  font: 600 26px/1.1 var(--font-title);
+  letter-spacing: .03em;
   color: var(--amber);
 }
 
-.settings__close {
-  display: grid;
-  place-items: center;
-  width: 32px;
-  height: 32px;
-  padding: 0;
-  border: 1px solid var(--overlay-line);
-  border-radius: 6px;
-  background: transparent;
-  color: var(--band-ink);
-  font: 20px/1 var(--font-text);
-  cursor: pointer;
-}
-
-.settings__close:hover {
-  background: rgba(255, 255, 255, .1);
-}
-
-.settings__body {
+.screen-card__body {
+  flex: 1 1 auto;
+  min-height: 0;
   overflow-y: auto;
-  padding: 4px 12px 12px;
+  padding: 0 18px 14px;
 }
 
-.settings__section + .settings__section {
+/* With tabs, the strip stays put and only the panels scroll. */
+.screen-card__body:has(> .tabs) {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  padding: 0;
+}
+
+.screen-card__actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 8px;
+  padding: 12px 18px 14px;
   border-top: 1px solid var(--overlay-line);
 }
 
-.settings__section-title {
-  margin: 10px 0 6px;
-  font: 600 15px/1.2 var(--font-title);
+.screen-card__actions[hidden] {
+  display: none;
+}
+
+.screen-card__button {
+  min-height: 44px;
+  padding: 8px 18px;
+  border: 1px solid var(--overlay-line);
+  border-radius: 8px;
+  background: transparent;
+  color: var(--band-ink);
+  font: 600 15px/1.1 var(--font-text);
+  cursor: pointer;
+}
+
+.screen-card__button:hover {
+  background: rgba(255, 255, 255, .1);
+}
+
+.screen-card__button--primary {
+  border-color: var(--amber);
+  background: var(--amber);
+  color: #1d1505;
+}
+
+.screen-card__button--primary:hover {
+  background: var(--amber);
+  filter: brightness(1.08);
+}
+
+/* Tabs (ARIA tabs pattern): one row that scrolls sideways when it does not fit. */
+.tabs {
+  display: flex;
+  flex: none;
+  gap: 2px;
+  padding: 0 18px;
+  overflow-x: auto;
+  border-bottom: 1px solid var(--overlay-line);
+  scrollbar-width: thin;
+}
+
+.tabs__tab {
+  flex: none;
+  min-height: 44px;
+  padding: 8px 16px 6px;
+  border: 0;
+  border-bottom: 3px solid transparent;
+  background: transparent;
+  color: var(--band-mute);
+  font: 600 17px/1 var(--font-title);
   letter-spacing: .02em;
+  cursor: pointer;
+}
+
+.tabs__tab:hover {
+  color: var(--band-ink);
+}
+
+.tabs__tab[aria-selected='true'] {
+  border-bottom-color: var(--amber);
+  color: var(--amber);
+}
+
+.tabs__tab:focus-visible {
+  outline-offset: -3px;
+}
+
+.tab-panels {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 14px 18px;
+}
+
+.tab-panels__panel[hidden] {
+  display: none;
+}
+
+@media (max-width: 600px), (max-height: 540px) {
+  .screen-backdrop {
+    padding: 0;
+  }
+
+  .screen-card {
+    width: 100%;
+    height: 100%;
+    max-height: none;
+    border-width: 0;
+    border-top-width: 4px;
+    border-radius: 0;
+    padding: 0 env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+  }
+
+  .screen-card:has(.tabs) {
+    height: 100%;
+  }
+
+  .screen-card__header {
+    padding-top: calc(var(--corner-row) + 4px);
+  }
+
+  .screen-card__button {
+    flex: 1 1 0;
+  }
 }
 
 .settings__hint {
@@ -421,7 +544,7 @@ body {
   font-weight: 600;
 }
 
-/* Step button (pause HUD and settings panel). */
+/* Step button and Continuar of the pause bar. */
 .step-button,
 .pause-hud__resume {
   display: inline-flex;
@@ -1028,7 +1151,7 @@ body {
 
 /*
  * Resize notice: bottom centre, lifted above the creative hotbar, over the
- * settings drawer so a cell size change shows it too.
+ * pause menu so a cell size change shows it too.
  */
 .resize-notice {
   position: absolute;

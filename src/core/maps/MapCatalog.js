@@ -7,7 +7,7 @@ import { RandomMap } from './RandomMap.js';
 import { SwampMap } from './SwampMap.js';
 import { UWallMap } from './UWallMap.js';
 
-/** Every ready-made map, in the order the settings panel lists them. */
+/** Every ready-made map, in the order the pause menu lists them. */
 const PRESETS = [new UWallMap(), new MazeMap(), new SwampMap(), new EmptyMap(), new CityMap(), new BeachMap(), new RandomMap()];
 
 const BY_ID = new Map(PRESETS.map((preset) => [preset.id, preset]));

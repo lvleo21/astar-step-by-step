@@ -22,7 +22,7 @@ export const STRINGS = Object.freeze({
     beach: 'Praia',
     random: 'Aleatório',
   }),
-  /** "Mapas prontos" section of the settings panel (button labels come from maps). */
+  /** "Mapas" tab of the pause menu (button labels come from maps). */
   mapPicker: Object.freeze({
     sectionTitle: 'Mapas prontos',
     hint: 'Cada mapa mostra uma lição da busca. Trocar de mapa recoloca o explorador e a bandeira.',
@@ -33,15 +33,27 @@ export const STRINGS = Object.freeze({
     dijkstra: 'Dijkstra',
     greedy: 'Gulosa',
   }),
-  /** Gear button and settings drawer (other tickets add their own sections). */
+  /** Gear button in the top-right corner (opens the pause menu). */
   settings: Object.freeze({
-    title: 'Configurações',
-    open: 'Abrir configurações (pausa o jogo)',
-    close: 'Fechar configurações',
+    open: 'Abrir o menu (Esc)',
   }),
-  /** "Busca" section of the settings panel. */
+  /** Pause menu: centred card with the settings tabs and the game buttons. */
+  pauseMenu: Object.freeze({
+    title: 'Pausado',
+    tabsLabel: 'Configurações',
+    tabs: Object.freeze({
+      search: 'Busca',
+      maps: 'Mapas',
+      game: 'Jogo',
+      sound: 'Som',
+    }),
+    resume: 'Continuar',
+    resumeHint: 'Fechar o menu e voltar ao jogo (Esc)',
+    stepMode: 'Passo a passo',
+    stepModeHint: 'Pausa leve: o campo fica à vista e o Passo (tecla →) avança a busca uma casa por vez',
+  }),
+  /** "Busca" tab of the pause menu. */
   searchSettings: Object.freeze({
-    sectionTitle: 'Busca',
     algorithm: 'Algoritmo',
     heuristic: 'Heurística (palpite h)',
     heuristics: Object.freeze({
@@ -121,7 +133,7 @@ export const STRINGS = Object.freeze({
       'contar 1 por casa que falta exagera o caminho pela estrada, e o A* deixou essa rota de lado.',
   }),
   /**
-   * Pause and step-by-step mode: HUD, panel section, canvas label and the
+   * Light pause and step-by-step mode: pause bar, canvas label and the
    * narration of each step. Templates take already formatted values.
    */
   stepMode: Object.freeze({
@@ -129,16 +141,12 @@ export const STRINGS = Object.freeze({
     step: 'Passo',
     stepLabel: 'Avançar a busca uma casa (tecla →)',
     resume: 'Continuar',
-    resumeLabel: 'Continuar o jogo (Esc ou P)',
-    sectionTitle: 'Passo a passo',
-    sectionHint:
-      'Com o jogo pausado, cada Passo examina uma casa da busca, como no artigo. ' +
-      'Atalhos: → avança um passo; Esc ou P pausa e continua.',
+    resumeLabel: 'Continuar o jogo (P)',
     progress: ({ index, total }) => `passo ${index} de ${total}`,
     hLabel: ({ h }) => `h = ${h}`,
     paused:
       'Jogo pausado: o explorador e a onda congelaram. Aperte Passo (ou a tecla →) para ver a busca examinar uma casa por vez; ' +
-      'Esc ou P continua o jogo.',
+      'P continua o jogo e Esc abre o menu.',
     resumed: 'Jogo retomado: a onda segue de onde parou.',
     stepHeader: ({ index, total, x, y }) => `Passo ${index} de ${total}: a busca examinou a casa (${x}, ${y})`,
     reasonStart: ', onde está o explorador: toda busca começa por ela.',
@@ -161,9 +169,8 @@ export const STRINGS = Object.freeze({
     goal: ' É a bandeira: a busca termina aqui e a rota fica pronta.',
     exhausted: ' A fila esvaziou: não existe caminho até a bandeira.',
   }),
-  /** "Jogo" section of the settings panel. */
+  /** "Jogo" tab of the pause menu. */
   gameSection: Object.freeze({
-    title: 'Jogo',
     creative: 'Modo criativo',
     creativeHint: 'Mostra a barra de ferramentas para pintar terrenos no mapa (tecla C).',
     theme: 'Tema',
@@ -174,13 +181,12 @@ export const STRINGS = Object.freeze({
       dark: 'Escuro',
     }),
   }),
-  /** "Som" section of the settings panel. */
+  /** "Som" tab of the pause menu. */
   sound: Object.freeze({
-    sectionTitle: 'Som',
     hint: 'Os sons começam depois da primeira tecla ou toque.',
     sfxVolume: 'Volume dos efeitos',
     music: 'Música de fundo',
-    musicHint: 'Uma música chiptune simples, em loop. Ela pausa junto com o jogo.',
+    musicHint: 'Uma música chiptune simples, em loop. Ela continua nos menus e para na pausa leve (P).',
     musicVolume: 'Volume da música',
     percent: ({ value }) => `${value}%`,
   }),

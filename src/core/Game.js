@@ -9,6 +9,7 @@ import { PlayerMotion } from './PlayerMotion.js';
 import { Random } from './Random.js';
 import { SavedGame } from './SavedGame.js';
 import { Scoreboard } from './Scoreboard.js';
+import { isScreen, Screen } from './Screen.js';
 import { SearchWave } from './SearchWave.js';
 import { SEARCH_SETTING_KEYS, Settings } from './Settings.js';
 import { Terrain, TerrainCatalog } from './Terrain.js';
@@ -53,6 +54,14 @@ import { Tool } from './Tool.js';
  * - undone ({cells, flag}) / redone ({cells, flag}): cells whose terrain changed back
  *   (or again) and the flag move ({from, to}) or null
  * - cellInspected (magnifier payload, see inspectCell())
+ *
+ * Screens (ADR-0001): a stack of screen ids (see Screen.js) drawn over the
+ * field. While any screen is open the game is paused, cannot be resumed and
+ * ignores play commands (directions, painting, moving the flag, picking a
+ * tool, undo / redo, stepping). Emptying the stack brings back the pause
+ * state from before the first screen opened (running, or a light pause);
+ * start() always runs and enterStepMode() always leaves a light pause.
+ * - screenChanged ({screen, previous}): the top screen (null when none) and the one before
  */
 export class Game extends EventEmitter {
   #grid;
@@ -72,6 +81,10 @@ export class Game extends EventEmitter {
   #flagSpawner;
   #flagsCaptured = 0;
   #paused = false;
+  /** Open screens, bottom first (see Screen.js). */
+  #screens = [];
+  /** Whether the game was paused when the first screen of the stack opened. */
+  #pausedBeforeScreens = false;
   /** Trace index revealed by the last stepSearch(), -1 outside step mode. */
   #stepIndex = -1;
   /** @type {PaintStroke|null} brush stroke in progress (press → release) */
@@ -101,9 +114,11 @@ export class Game extends EventEmitter {
    *   its map replaces the preset when it is valid and sized cols × rows, and its captured flags
    *   count is kept either way. Invalid data is ignored. The restored map starts with an empty
    *   undo history, like a loaded preset.
+   * @param {string|null} [options.screen] screen open from the start (paused, no events), or null to start running
    */
-  constructor({ cols = 29, rows = 17, seed = 1, map = 'u', grid, start, goal, settings = {}, baseStepMs = 130, waveDurationMs = SearchWave.DEFAULT_DURATION_MS, state } = {}) {
+  constructor({ cols = 29, rows = 17, seed = 1, map = 'u', grid, start, goal, settings = {}, baseStepMs = 130, waveDurationMs = SearchWave.DEFAULT_DURATION_MS, state, screen = null } = {}) {
     super();
+    if (screen !== null && !isScreen(screen)) throw new RangeError(`Unknown screen: ${screen}`);
     this.#seed = seed;
     this.#random = new Random(seed);
     this.#flagSpawner = new FlagSpawner(this.#random);
@@ -118,6 +133,10 @@ export class Game extends EventEmitter {
       this.#install(saved, saved.id);
       this.#mapDirty = saved.dirty;
     } else this.#install(MapCatalog.build(map, cols, rows, seed), map);
+    if (screen !== null) {
+      this.#screens.push(screen);
+      this.#paused = true;
+    }
   }
 
   // ---------------------------------------------------------------- commands
@@ -189,8 +208,12 @@ export class Game extends EventEmitter {
     return true;
   }
 
-  /** @returns {boolean} whether the value changed */
+  /**
+   * Picking a tool or a brush size is a play command: ignored while a screen is open.
+   * @returns {boolean} whether the value changed
+   */
   setSetting(key, value) {
+    if (this.#screens.length && Game.#PLAY_SETTING_KEYS.includes(key)) return false;
     const changed = this.#settings.set(key, value);
     if (!changed) return false;
     this.emit('settingsChanged', { key, value });
@@ -214,9 +237,9 @@ export class Game extends EventEmitter {
     return true;
   }
 
-  /** @returns {boolean} whether it changed */
+  /** Ignored while a screen is open. @returns {boolean} whether it changed */
   resume() {
-    if (!this.#paused) return false;
+    if (!this.#paused || this.#screens.length) return false;
     this.#paused = false;
     this.#stepIndex = -1;
     this.emit('resumed', {});
@@ -240,7 +263,7 @@ export class Game extends EventEmitter {
    * @returns {object|null} the searchStepped payload, or null when not paused
    */
   stepSearch() {
-    if (!this.#paused) return null;
+    if (!this.#paused || this.#screens.length) return null;
     const index = this.#wave.stepForward();
     if (index < 0) return null;
     this.#stepIndex = index;
@@ -261,6 +284,82 @@ export class Game extends EventEmitter {
     return payload;
   }
 
+  // ----------------------------------------------------------------- screens
+
+  /**
+   * Open a screen over the current one (see Screen.js). The first screen
+   * pauses the game and remembers whether it was already paused.
+   * @returns {boolean} false when it is already the top screen
+   */
+  openScreen(id) {
+    if (!isScreen(id)) throw new RangeError(`Unknown screen: ${id}`);
+    const previous = this.screen;
+    if (id === previous) return false;
+    if (!this.#screens.length) this.#pausedBeforeScreens = this.#paused;
+    this.endStroke();
+    this.#screens.push(id);
+    this.pause();
+    this.emit('screenChanged', { screen: id, previous });
+    return true;
+  }
+
+  /**
+   * Close the top screen. Closing the last one brings back the pause state
+   * from before the first screen opened.
+   * @returns {boolean} false when no screen was open
+   */
+  back() {
+    if (!this.#screens.length) return false;
+    const previous = this.#screens.pop();
+    if (!this.#screens.length && !this.#pausedBeforeScreens) this.resume();
+    this.emit('screenChanged', { screen: this.screen, previous });
+    return true;
+  }
+
+  /**
+   * Close every screen and run ("Iniciar"), even from a light pause.
+   * @returns {boolean} whether anything changed
+   */
+  start() {
+    const previous = this.#closeScreens();
+    const resumed = this.resume();
+    if (previous !== null) this.emit('screenChanged', { screen: null, previous });
+    return previous !== null || resumed;
+  }
+
+  /**
+   * "Passo a passo": close every screen and leave the game in a light pause,
+   * ready for stepSearch().
+   * @returns {boolean} whether anything changed
+   */
+  enterStepMode() {
+    const previous = this.#closeScreens();
+    const paused = this.pause();
+    if (previous !== null) this.emit('screenChanged', { screen: null, previous });
+    return previous !== null || paused;
+  }
+
+  /**
+   * Replace the whole stack with the title screen, keeping the map, the
+   * explorer and the counters as they are.
+   * @returns {boolean} false when the title screen was already the only one
+   */
+  goToTitle() {
+    const previous = this.screen;
+    if (this.#screens.length === 1 && previous === Screen.TITLE) return false;
+    if (!this.#screens.length) this.#pausedBeforeScreens = this.#paused;
+    this.endStroke();
+    this.#screens = [Screen.TITLE];
+    this.pause();
+    this.emit('screenChanged', { screen: Screen.TITLE, previous });
+    return true;
+  }
+
+  /** The top screen, or null when none is open. */
+  get screen() {
+    return this.#screens.at(-1) ?? null;
+  }
+
   // ------------------------------------------------------- creative painting
 
   /**
@@ -273,7 +372,7 @@ export class Game extends EventEmitter {
    */
   beginStroke(tool, cell) {
     this.endStroke();
-    if (!this.#settings.get('creative') || !this.#inGrid(cell)) return false;
+    if (!this.#settings.get('creative') || this.#screens.length || !this.#inGrid(cell)) return false;
     if (!Tool.paints(tool)) return false;
     this.#stroke =new PaintStroke(this.#grid, tool, cell, this.#settings.get('brushSize'));
     this.paintStroke(cell);
@@ -318,6 +417,7 @@ export class Game extends EventEmitter {
    */
   clearMap() {
     this.endStroke();
+    if (this.#screens.length) return [];
     const changed = [];
     const edit = { cells: new Map(), flag: null };
     for (let cell = 0; cell < this.#grid.size; cell++) {
@@ -342,6 +442,7 @@ export class Game extends EventEmitter {
    */
   undo() {
     this.endStroke();
+    if (this.#screens.length) return false;
     const edit = this.#history.undo();
     if (!edit) return false;
     this.#replay(edit, 'before', 'undone', 'undo');
@@ -354,6 +455,7 @@ export class Game extends EventEmitter {
    */
   redo() {
     this.endStroke();
+    if (this.#screens.length) return false;
     const edit = this.#history.redo();
     if (!edit) return false;
     this.#replay(edit, 'after', 'redone', 'redo');
@@ -376,7 +478,7 @@ export class Game extends EventEmitter {
    * @returns {boolean} whether the flag moved
    */
   moveFlag(cell) {
-    if (!this.#settings.get('creative') || cell === this.#flag || !this.canPlaceFlag(cell)) return false;
+    if (!this.#settings.get('creative') || this.#screens.length || cell === this.#flag || !this.canPlaceFlag(cell)) return false;
     this.endStroke();
     const from = this.#flag;
     this.#flag = cell;
@@ -458,6 +560,8 @@ export class Game extends EventEmitter {
       // all run on the current map, start and goal with the current search options.
       scoreboard: this.#scoreboard,
       paused: this.#paused,
+      // Top open screen (see Screen.js), or null while playing or in a light pause.
+      screen: this.screen,
       // Step mode: the trace step revealed by the last stepSearch() (null outside step mode).
       searchStep:
         this.#stepIndex < 0
@@ -474,6 +578,16 @@ export class Game extends EventEmitter {
   }
 
   // ---------------------------------------------------------------- internal
+
+  /** Setting keys that are play commands (the creative hotbar), ignored while a screen is open. */
+  static #PLAY_SETTING_KEYS = Object.freeze(['tool', 'brushSize']);
+
+  /** Empty the screen stack without events. @returns {string|null} the screen that was on top */
+  #closeScreens() {
+    const previous = this.screen;
+    this.#screens = [];
+    return previous;
+  }
 
   #install({ grid, start, goal }, mapId) {
     if (!grid.isWalkable(start) || !grid.isWalkable(goal)) throw new RangeError('Explorer and flag must stand on walkable cells');

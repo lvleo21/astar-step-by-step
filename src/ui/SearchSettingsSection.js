@@ -2,7 +2,7 @@ import { STRINGS } from '../i18n/strings.js';
 import { SegmentedControl } from './SegmentedControl.js';
 
 /**
- * "Busca" section of the settings panel: algorithm, heuristic, diagonal,
+ * "Busca" tab of the pause menu: algorithm, heuristic, diagonal,
  * unadjusted guess and wave speed. Every change goes through
  * Game.setSetting (which recomputes the route), and the controls follow
  * settingsChanged so they also reflect changes made elsewhere.
@@ -24,7 +24,7 @@ export class SearchSettingsSection {
 
   /**
    * @param {import('../core/Game.js').Game} game
-   * @param {HTMLElement} container section content from SettingsPanel.addSection
+   * @param {HTMLElement} container tab panel from PauseMenu.addTab
    */
   constructor(game, container) {
     this.#game = game;

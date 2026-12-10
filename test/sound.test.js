@@ -73,6 +73,48 @@ describe('Game: sound settings', () => {
   });
 });
 
+describe('Game: sfxEnabled setting', () => {
+  it('defaults to on and shows in the snapshot', () => {
+    const game = gameFrom(OPEN_FIELD);
+    assert.equal(game.getSetting('sfxEnabled'), true);
+    assert.equal(game.snapshot().settings.sfxEnabled, true);
+  });
+
+  it('switching effects off keeps their volume and never recomputes the route', () => {
+    const game = gameFrom(OPEN_FIELD, { settings: { sfxVolume: 0.3 } });
+    const search = game.snapshot().search;
+    const events = recordEvents(game);
+    assert.equal(game.setSetting('sfxEnabled', false), true);
+    assert.equal(game.setSetting('sfxEnabled', false), false, 'no change, no event');
+    assert.deepEqual(events.of('settingsChanged'), [{ key: 'sfxEnabled', value: false }]);
+    assert.equal(game.getSetting('sfxVolume'), 0.3);
+    assert.equal(events.of('scoreboardUpdated').length, 0);
+    assert.equal(game.snapshot().search, search);
+  });
+
+  it('rejects non-boolean values', () => {
+    const game = gameFrom(OPEN_FIELD);
+    const events = recordEvents(game);
+    for (const value of [0, 1, 'false', null, undefined]) {
+      assert.throws(() => game.setSetting('sfxEnabled', value), TypeError, String(value));
+    }
+    assert.equal(events.all.length, 0);
+    assert.equal(game.getSetting('sfxEnabled'), true);
+  });
+
+  it('is exported with the other settings and restored in a new game; invalid saved values fall back to on', () => {
+    const played = gameFrom(OPEN_FIELD);
+    played.setSetting('sfxEnabled', false);
+    played.setSetting('sfxVolume', 0.45);
+    const saved = JSON.parse(JSON.stringify(played.snapshot().settings));
+    assert.equal(saved.sfxEnabled, false);
+    const restored = gameFrom(OPEN_FIELD, { settings: saved });
+    assert.equal(restored.getSetting('sfxEnabled'), false);
+    assert.equal(restored.getSetting('sfxVolume'), 0.45);
+    assert.equal(gameFrom(OPEN_FIELD, { settings: { ...saved, sfxEnabled: 'no' } }).getSetting('sfxEnabled'), true);
+  });
+});
+
 describe('Game: waveTick', () => {
   it('reports each advance of the wave, ending with done', () => {
     const game = gameFrom(OPEN_FIELD, { waveDurationMs: 1000 });

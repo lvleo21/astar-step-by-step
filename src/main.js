@@ -27,6 +27,7 @@ import { ScoreboardPanel } from './ui/ScoreboardPanel.js';
 import { SearchSettingsSection } from './ui/SearchSettingsSection.js';
 import { SettingsPanel } from './ui/SettingsPanel.js';
 import { SoundSection } from './ui/SoundSection.js';
+import { SoundToggles } from './ui/SoundToggles.js';
 import { StepButton } from './ui/StepButton.js';
 import { ThemeControl } from './ui/ThemeControl.js';
 import { ThemeController } from './ui/ThemeController.js';
@@ -114,6 +115,8 @@ function boot() {
   new GameSoundCues(game, sfx).attach();
   const music = new MusicPlayer(audio, game).attach();
   new SoundSection(game, settings.addSection('sound', STRINGS.sound.sectionTitle), { onEffectsPreview: () => sfx.preview() });
+  // Effects and music on/off beside the gear, always visible.
+  new SoundToggles(game, app, { onEffectsOn: () => sfx.preview() });
 
   const loop = new GameLoop(game, renderer);
   loop.onFrame((snapshot) => narrator.update(snapshot));

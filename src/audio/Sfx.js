@@ -2,8 +2,9 @@ import { Synth } from './Synth.js';
 
 /**
  * The game's named chiptune sound effects, synthesised on the effects bus.
- * Every call is silent before the first interaction, when muted or at
- * volume 0. Knows nothing about the Game: GameSoundCues decides when to play.
+ * Every call is silent before the first interaction, when muted, with effects
+ * switched off (sfxEnabled) or at volume 0. Knows nothing about the Game:
+ * GameSoundCues decides when to play.
  */
 export class Sfx {
   /** Pitch of the brush blip per painted terrain (eraser = grass). */

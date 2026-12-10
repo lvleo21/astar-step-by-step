@@ -4,9 +4,11 @@ import { CanvasRenderer } from './ui/CanvasRenderer.js';
 import { GameLoop } from './ui/GameLoop.js';
 import { GridLayout } from './ui/GridLayout.js';
 import { KeyboardInput } from './ui/KeyboardInput.js';
+import { NarratorPanel } from './ui/NarratorPanel.js';
 import { Palette } from './ui/Palette.js';
 import { ActorsLayer } from './ui/layers/ActorsLayer.js';
 import { RouteLayer } from './ui/layers/RouteLayer.js';
+import { SearchWaveLayer } from './ui/layers/SearchWaveLayer.js';
 import { TerrainLayer } from './ui/layers/TerrainLayer.js';
 
 /**
@@ -24,6 +26,7 @@ function boot() {
   const palette = new Palette();
   const renderer = new CanvasRenderer(canvas, palette)
     .addLayer(new TerrainLayer())
+    .addLayer(new SearchWaveLayer())
     .addLayer(new RouteLayer({ explorerPosition: ActorsLayer.explorerPosition }))
     .addLayer(new ActorsLayer());
 
@@ -32,11 +35,14 @@ function boot() {
   const retheme = () => palette.refresh();
   window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', retheme);
 
+  const narrator = new NarratorPanel(document.getElementById('app'));
+
   const loop = new GameLoop(game, renderer);
+  loop.onFrame((snapshot) => narrator.update(snapshot));
   loop.start();
 
   // Handy for manual checks in the devtools console.
-  window.astar = { game, renderer, keyboard, loop };
+  window.astar = { game, renderer, keyboard, loop, narrator };
 }
 
 boot();

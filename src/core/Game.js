@@ -7,6 +7,7 @@ import { PaintStroke } from './PaintStroke.js';
 import { Pathfinder } from './Pathfinder.js';
 import { PlayerMotion } from './PlayerMotion.js';
 import { Random } from './Random.js';
+import { SavedGame } from './SavedGame.js';
 import { Scoreboard } from './Scoreboard.js';
 import { SearchWave } from './SearchWave.js';
 import { SEARCH_SETTING_KEYS, Settings } from './Settings.js';
@@ -96,8 +97,12 @@ export class Game extends EventEmitter {
    * @param {number} [options.baseStepMs]
    * @param {number} [options.waveDurationMs] time the search wave takes to replay a whole trace
    *   (initial value of the waveDurationMs setting; settings.waveDurationMs wins)
+   * @param {unknown} [options.state] state saved by exportState() (e.g. before a page reload):
+   *   its map replaces the preset when it is valid and sized cols × rows, and its captured flags
+   *   count is kept either way. Invalid data is ignored. The restored map starts with an empty
+   *   undo history, like a loaded preset.
    */
-  constructor({ cols = 29, rows = 17, seed = 1, map = 'u', grid, start, goal, settings = {}, baseStepMs = 130, waveDurationMs = SearchWave.DEFAULT_DURATION_MS } = {}) {
+  constructor({ cols = 29, rows = 17, seed = 1, map = 'u', grid, start, goal, settings = {}, baseStepMs = 130, waveDurationMs = SearchWave.DEFAULT_DURATION_MS, state } = {}) {
     super();
     this.#seed = seed;
     this.#random = new Random(seed);
@@ -106,8 +111,13 @@ export class Game extends EventEmitter {
     this.#motion = new PlayerMotion(0, { baseStepMs });
     this.#wave = new SearchWave({ durationMs: this.#settings.get('waveDurationMs') });
     this.#narrator = new Narrator(this);
+    this.#flagsCaptured = SavedGame.readFlagsCaptured(state) ?? 0;
+    const saved = grid ? null : SavedGame.readMap(state, Math.max(cols, MapCatalog.MIN_COLS), Math.max(rows, MapCatalog.MIN_ROWS));
     if (grid) this.#install({ grid: grid.clone(), start, goal }, null);
-    else this.#install(MapCatalog.build(map, cols, rows, seed), map);
+    else if (saved) {
+      this.#install(saved, saved.id);
+      this.#mapDirty = saved.dirty;
+    } else this.#install(MapCatalog.build(map, cols, rows, seed), map);
   }
 
   // ---------------------------------------------------------------- commands
@@ -393,6 +403,23 @@ export class Game extends EventEmitter {
   }
 
   // ----------------------------------------------------------------- queries
+
+  /**
+   * JSON-safe copy of what should survive a page reload: the map (preset id,
+   * size, terrain, explorer cell, flag cell, whether it was edited) and the
+   * captured flags count. Pass it back as the `state` option of a new Game.
+   * Settings are saved separately (snapshot().settings).
+   */
+  exportState() {
+    return SavedGame.write({
+      id: this.#mapId,
+      grid: this.#grid,
+      explorer: this.#motion.cell,
+      flag: this.#flag,
+      dirty: this.#mapDirty,
+      flagsCaptured: this.#flagsCaptured,
+    });
+  }
 
   /**
    * Read-only view of the game state for adapters. The grid and search

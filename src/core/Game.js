@@ -1,7 +1,9 @@
 import { EventEmitter } from './EventEmitter.js';
 import { MapCatalog } from './maps/MapCatalog.js';
+import { Narrator } from './Narrator.js';
 import { Pathfinder } from './Pathfinder.js';
 import { PlayerMotion } from './PlayerMotion.js';
+import { SearchWave } from './SearchWave.js';
 import { SEARCH_SETTING_KEYS, Settings } from './Settings.js';
 
 /**
@@ -26,6 +28,8 @@ export class Game extends EventEmitter {
   #mapId;
   #seed;
   #time = 0;
+  #wave;
+  #narrator;
 
   /**
    * @param {object} options
@@ -38,12 +42,15 @@ export class Game extends EventEmitter {
    * @param {number} [options.goal] flag cell for a custom map
    * @param {Record<string, unknown>} [options.settings]
    * @param {number} [options.baseStepMs]
+   * @param {number} [options.waveDurationMs] time the search wave takes to replay a whole trace
    */
-  constructor({ cols = 29, rows = 17, seed = 1, map = 'u', grid, start, goal, settings = {}, baseStepMs = 130 } = {}) {
+  constructor({ cols = 29, rows = 17, seed = 1, map = 'u', grid, start, goal, settings = {}, baseStepMs = 130, waveDurationMs = SearchWave.DEFAULT_DURATION_MS } = {}) {
     super();
     this.#seed = seed;
     this.#settings = new Settings(settings);
     this.#motion = new PlayerMotion(0, { baseStepMs });
+    this.#wave = new SearchWave({ durationMs: waveDurationMs });
+    this.#narrator = new Narrator(this);
     if (grid) this.#install({ grid: grid.clone(), start, goal }, null);
     else this.#install(MapCatalog.build(map, cols, rows, seed), map);
   }
@@ -68,6 +75,8 @@ export class Game extends EventEmitter {
   tick(dt) {
     if (!(dt > 0)) return;
     this.#time += dt;
+    // Advance the wave before moving: a recompute in this tick restarts it at step 0.
+    this.#wave.advance(dt);
     const events = this.#motion.update(dt, this.#grid, { diagonal: this.#settings.get('diagonal') });
     for (const event of events) {
       if (event.type === 'moved') {
@@ -122,6 +131,15 @@ export class Game extends EventEmitter {
       route: { found: search.found, path: search.path, cost: search.cost },
       search,
       settings: this.#settings.toJSON(),
+      // How far the animated replay of search.trace has got: steps [0, wave.step) are painted.
+      wave: this.#wave.toJSON(),
+      // Size of the current search: open list and examined cells at its end, route cost (null without a route).
+      counters: {
+        open: search.trace.at(-1)?.openSize ?? 0,
+        visited: search.visitedCount,
+        cost: search.found ? search.cost : null,
+      },
+      narrator: this.#narrator.toJSON(),
     };
   }
 
@@ -143,7 +161,8 @@ export class Game extends EventEmitter {
     const previous = this.#search;
     const search = Pathfinder.search(this.#grid, this.#motion.cell, this.#flag, this.#settings.searchOptions());
     this.#search = search;
-    const route = { found: search.found, path: search.path, cost: search.cost };
+    this.#wave.restart(search.trace.length);
+    const route ={ found: search.found, path: search.path, cost: search.cost };
     if (!previous || !Game.#samePath(previous.path, search.path) || previous.found !== search.found) {
       this.emit('routeChanged', {
         route,

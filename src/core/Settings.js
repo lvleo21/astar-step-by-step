@@ -7,6 +7,9 @@ import { SearchWave } from './SearchWave.js';
 export const MAX_WAVE_DURATION_MS = 10000;
 import { Tool } from './Tool.js';
 
+/** Cell sizes the player can pick (target CSS pixels per cell; the grid is fitted to the window). */
+export const CELL_SIZES = Object.freeze([32, 40, 52, 64]);
+
 /**
  * Game settings with defaults and validation. Each key declares its default
  * and a validator; unknown keys and invalid values are rejected.
@@ -24,6 +27,8 @@ const SCHEMA = Object.freeze({
     default: SearchWave.DEFAULT_DURATION_MS,
     valid: (v) => typeof v === 'number' && Number.isFinite(v) && v >= 0 && v <= MAX_WAVE_DURATION_MS,
   },
+  // Target cell size in CSS pixels; the resize adapter refits the grid when it changes.
+  cellSize: { default: 40, valid: (v) => CELL_SIZES.includes(v) },
 });
 
 /** Keys whose change requires recomputing the route. */

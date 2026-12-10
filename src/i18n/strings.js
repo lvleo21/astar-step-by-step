@@ -351,6 +351,7 @@ export const STRINGS = Object.freeze({
         { keys: ['P'], action: 'Pausa leve: o campo fica à vista e a barrinha mostra Passo e Continuar. P de novo continua.' },
         { keys: [{ keys: '→', spoken: 'seta para a direita' }], action: 'Na pausa leve, Passo: a busca examina mais uma casa. Segure para repetir.' },
         { keys: ['Esc'], action: 'Abre o menu de pausa. Nas telas (menu, Sobre...), volta.' },
+        { keys: ['Enter'], action: 'Na tela inicial, Iniciar.' },
         { keys: ['C'], action: 'Liga e desliga o modo criativo.' },
       ],
       creative: [

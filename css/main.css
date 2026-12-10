@@ -327,6 +327,8 @@ body {
   line-height: 1.45;
   outline: none;
   animation: screen-card-in .2s ease-out;
+  /* The card is dark in both themes: dark scrollbars and form controls too. */
+  color-scheme: dark;
 }
 
 /* Tabbed cards keep one height, so switching tabs does not make the card jump. */
@@ -1255,11 +1257,6 @@ body {
 :root {
   --key-cap: rgba(255, 255, 255, .08);
   --key-cap-edge: rgba(255, 255, 255, .28);
-}
-
-.about-screen {
-  /* The card is dark in both themes: dark scrollbar too. */
-  color-scheme: dark;
 }
 
 .about-screen .screen-card__body {

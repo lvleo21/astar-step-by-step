@@ -27,6 +27,18 @@
   --grass: light-dark(#a8d08c, #4b7a43);
   --grass2: light-dark(#9cc77f, #44713d);
   --wall: light-dark(#4a4f5c, #626878);
+  --mud: light-dark(#8c6b45, #6a4f33);
+  --mudSpot: light-dark(#5e4329, #43311f);
+  --sand: light-dark(#ead79c, #b8a169);
+  --sandGrain: light-dark(#c9ad6c, #8c7748);
+  --water: light-dark(#6db2e3, #2f6c99);
+  --waterRipple: light-dark(rgba(255, 255, 255, .6), rgba(205, 232, 255, .38));
+  --road: light-dark(#b7b0a2, #6b675f);
+  --roadEdge: light-dark(#8f887a, #4f4c46);
+  --roadStripe: light-dark(#f7f2e4, #ddd6c4);
+  --splashMud: light-dark(#6e5032, #8a6a45);
+  --splashWater: light-dark(#e6f4ff, #a9d6f5);
+  --dust: light-dark(rgba(60, 64, 74, .7), rgba(210, 214, 224, .6));
   --gridline: rgba(0, 0, 0, .09);
   --route: var(--coral);
   --routeShadow: rgba(0, 0, 0, .25);

@@ -8,10 +8,15 @@ export const STRINGS = Object.freeze({
   terrain: Object.freeze({
     grass: 'grama',
     wall: 'parede',
+    mud: 'lama',
+    sand: 'areia',
+    water: 'água',
+    road: 'estrada',
   }),
   maps: Object.freeze({
     u: 'Muro em U',
     empty: 'Vazio',
+    swamp: 'Pântano',
   }),
   strategies: Object.freeze({
     astar: 'A*',

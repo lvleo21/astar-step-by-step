@@ -1,9 +1,10 @@
 import { Random } from '../Random.js';
 import { EmptyMap } from './EmptyMap.js';
+import { SwampMap } from './SwampMap.js';
 import { UWallMap } from './UWallMap.js';
 
 /** Every ready-made map, in the order the settings panel lists them. */
-const PRESETS = [new UWallMap(), new EmptyMap()];
+const PRESETS = [new UWallMap(), new SwampMap(), new EmptyMap()];
 
 const BY_ID = new Map(PRESETS.map((preset) => [preset.id, preset]));
 

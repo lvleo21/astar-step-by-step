@@ -15,6 +15,7 @@ import { PauseHud } from './ui/PauseHud.js';
 import { PointerPainter } from './ui/PointerPainter.js';
 import { SettingsPanel } from './ui/SettingsPanel.js';
 import { StepButton } from './ui/StepButton.js';
+import { TouchDpad } from './ui/TouchDpad.js';
 import { ActorsLayer } from './ui/layers/ActorsLayer.js';
 import { BrushPreviewLayer } from './ui/layers/BrushPreviewLayer.js';
 import { CelebrationLayer } from './ui/layers/CelebrationLayer.js';
@@ -82,10 +83,12 @@ function boot() {
   loop.onFrame((snapshot) => hotbar.update(snapshot));
   loop.onFrame((snapshot) => gameSection.update(snapshot));
   loop.onFrame((snapshot) => painter.update(snapshot));
+  const dpad = new TouchDpad(app, game, { avoid: [hotbar.element] }).attach();
+  loop.onFrame((snapshot) => dpad.update(snapshot));
   loop.start();
 
   // Handy for manual checks in the devtools console.
-  window.astar = { game, renderer, keyboard, loop, narrator, settings, hotbar, painter, gameSection };
+  window.astar = { game, renderer, keyboard, loop, narrator, settings, hotbar, painter, gameSection, dpad };
 }
 
 boot();

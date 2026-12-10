@@ -86,10 +86,26 @@ export const STRINGS = Object.freeze({
       water: 'Água',
       road: 'Estrada',
       eraser: 'Borracha',
+      magnifier: 'Lupa',
+      flag: 'Mover bandeira',
     }),
     brush: ({ size }) => `Pincel ${size}×${size}`,
     clear: 'Limpar mapa',
+    undo: 'Desfazer',
+    redo: 'Refazer',
     shortcut: ({ key }) => `atalho: ${key}`,
+  }),
+  /** Magnifier narration (creative mode). Templates take already formatted values; x and y count from 1. */
+  magnifier: Object.freeze({
+    wall: ({ x, y }) => `Lupa na casa (${x}, ${y}): parede, bloqueada. Nenhuma busca entra nela, então ela não tem g nem f.`,
+    unreached: ({ x, y, name, h }) =>
+      `Lupa na casa (${x}, ${y}), ${name}: ainda não alcançada pela busca atual, então ainda não tem g nem f. ` +
+      `Só o palpite até a bandeira é conhecido: h = ${h}.`,
+    reached: ({ x, y, name, g, h, f }) =>
+      `Lupa na casa (${x}, ${y}), ${name}: g + h = f: ${g} + ${h} = ${f}. ` +
+      'O g é o custo do explorador até aqui; o h, o palpite daqui até a bandeira.',
+    examined: ' A busca já examinou esta casa.',
+    queued: ' Ela está na fila, esperando a vez de ser examinada.',
   }),
   /**
    * Narrator panel and messages. Message templates take already formatted

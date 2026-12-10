@@ -1,5 +1,6 @@
 import { EventEmitter } from './EventEmitter.js';
 import { FlagSpawner } from './FlagSpawner.js';
+import { History } from './History.js';
 import { MapCatalog } from './maps/MapCatalog.js';
 import { Narrator } from './Narrator.js';
 import { PaintStroke } from './PaintStroke.js';
@@ -9,6 +10,7 @@ import { Random } from './Random.js';
 import { SearchWave } from './SearchWave.js';
 import { SEARCH_SETTING_KEYS, Settings } from './Settings.js';
 import { Terrain, TerrainCatalog } from './Terrain.js';
+import { Tool } from './Tool.js';
 
 /**
  * Headless game core: the main seam. It owns the map, the explorer, the flag
@@ -36,6 +38,13 @@ import { Terrain, TerrainCatalog } from './Terrain.js';
  * stepped position; a recompute while paused restarts the (frozen) wave.
  * - painted ({cells, terrain}) once per paint call, with the cells whose terrain changed
  * - mapCleared ({cells}) with the cells turned back to grass
+ *
+ * Undo / redo: a whole brush stroke, a clear map and a flag move are one
+ * history entry each; loading a map clears the history.
+ * - flagMoved ({from, to})
+ * - undone ({cells, flag}) / redone ({cells, flag}): cells whose terrain changed back
+ *   (or again) and the flag move ({from, to}) or null
+ * - cellInspected (magnifier payload, see inspectCell())
  */
 export class Game extends EventEmitter {
   #grid;
@@ -59,6 +68,11 @@ export class Game extends EventEmitter {
   #stroke = null;
   /** Whether the player edited the map since the last map load. */
   #mapDirty = false;
+  /** Undo / redo stacks of map edits. */
+  #history = new History();
+  /** Magnifier: the inspected cell (-1 when none) and its numbers in the current search. */
+  #inspected = -1;
+  #inspection = null;
 
   /**
    * @param {object} options
@@ -212,7 +226,8 @@ export class Game extends EventEmitter {
   beginStroke(tool, cell) {
     this.endStroke();
     if (!this.#settings.get('creative') || !this.#inGrid(cell)) return false;
-    this.#stroke = new PaintStroke(this.#grid, tool, cell, this.#settings.get('brushSize'));
+    if (!Tool.paints(tool)) return false;
+    this.#stroke =new PaintStroke(this.#grid, tool, cell, this.#settings.get('brushSize'));
     this.paintStroke(cell);
     return true;
   }
@@ -232,14 +247,21 @@ export class Game extends EventEmitter {
   }
 
   /**
-   * Finish the stroke in progress.
+   * Finish the stroke in progress. A stroke that changed something becomes
+   * one undo entry.
    * @returns {{tool: string, terrain: number, before: Map<number, number>}|null}
    *   the finished stroke (terrain of each touched cell before it), or null
    */
   endStroke() {
     const stroke = this.#stroke;
     this.#stroke = null;
-    return stroke ? { tool: stroke.tool, terrain: stroke.terrain, before: stroke.before } : null;
+    if (!stroke) return null;
+    const before = stroke.before;
+    if (before.size) {
+      const cells = new Map([...before].map(([cell, terrain]) => [cell, { before: terrain, after: stroke.terrain }]));
+      this.#history.record({ cells, flag: null });
+    }
+    return { tool: stroke.tool, terrain: stroke.terrain, before };
   }
 
   /**
@@ -249,13 +271,87 @@ export class Game extends EventEmitter {
   clearMap() {
     this.endStroke();
     const changed = [];
+    const edit = { cells: new Map(), flag: null };
     for (let cell = 0; cell < this.#grid.size; cell++) {
       if (this.#grid.get(cell) === Terrain.GRASS) continue;
+      edit.cells.set(cell, { before: this.#grid.get(cell), after: Terrain.GRASS });
       this.#grid.set(cell, Terrain.GRASS);
       changed.push(cell);
     }
-    if (changed.length) this.#mapEdited('mapCleared', { cells: changed }, 'clear');
+    if (changed.length) {
+      this.#history.record(edit);
+      this.#mapEdited('mapCleared', { cells: changed }, 'clear');
+    }
     return changed;
+  }
+
+  // ------------------------------------------------------------ undo / redo
+
+  /**
+   * Revert the last map edit (stroke, clear map or flag move) and recompute
+   * the route once. Ends a stroke in progress first.
+   * @returns {boolean} whether there was something to undo
+   */
+  undo() {
+    this.endStroke();
+    const edit = this.#history.undo();
+    if (!edit) return false;
+    this.#replay(edit, 'before', 'undone', 'undo');
+    return true;
+  }
+
+  /**
+   * Apply again the last undone edit and recompute the route once.
+   * @returns {boolean} whether there was something to redo
+   */
+  redo() {
+    this.endStroke();
+    const edit = this.#history.redo();
+    if (!edit) return false;
+    this.#replay(edit, 'after', 'redone', 'redo');
+    return true;
+  }
+
+  // -------------------------------------------------------------- move flag
+
+  /**
+   * Whether the flag may stand on `cell`: a walkable cell of the map that is
+   * not the explorer's (nor the one it is walking into).
+   */
+  canPlaceFlag(cell) {
+    return this.#inGrid(cell) && this.#grid.isWalkable(cell) && cell !== this.#motion.cell && cell !== this.#motion.target;
+  }
+
+  /**
+   * Move the flag to `cell` (creative mode only) as one undo entry, emit
+   * flagMoved and recompute the route.
+   * @returns {boolean} whether the flag moved
+   */
+  moveFlag(cell) {
+    if (!this.#settings.get('creative') || cell === this.#flag || !this.canPlaceFlag(cell)) return false;
+    this.endStroke();
+    const from = this.#flag;
+    this.#flag = cell;
+    this.#history.record({ cells: new Map(), flag: { before: from, after: cell } });
+    this.#mapEdited('flagMoved', { from, to: cell }, 'flag');
+    return true;
+  }
+
+  // -------------------------------------------------------------- magnifier
+
+  /**
+   * Magnifier: inspect `cell` in the current search (or stop with -1) and
+   * emit cellInspected. While a cell is inspected, every recompute that
+   * changes its numbers emits cellInspected again.
+   * @returns {{cell: number, x: number, y: number, terrain: number, key: string, walkable: boolean,
+   *   reached: boolean, examined: boolean, g: number|null, h: number, f: number|null, strategy: string}|null}
+   *   g and f are null when the search has not reached the cell; x and y are 0-based
+   */
+  inspectCell(cell) {
+    this.#inspected = this.#inGrid(cell) ? cell : -1;
+    this.#inspection = this.#inspected < 0 ? null : this.#inspect(this.#inspected);
+    if (this.#inspection) this.emit('cellInspected', this.#inspection);
+    return this.#inspection;
   }
 
   // ----------------------------------------------------------------- queries
@@ -301,6 +397,11 @@ export class Game extends EventEmitter {
           : { index: this.#stepIndex, total: search.trace.length, cell: search.trace[this.#stepIndex].cell, step: search.trace[this.#stepIndex] },
       // True once the player edited the map since the last map load.
       mapDirty: this.#mapDirty,
+      // Whether undo() / redo() would do something.
+      canUndo: this.#history.canUndo,
+      canRedo: this.#history.canRedo,
+      // Magnifier: the inspected cell and its numbers in the current search (null when none).
+      inspected: this.#inspection,
     };
   }
 
@@ -316,6 +417,9 @@ export class Game extends EventEmitter {
     this.#search = null;
     this.#stroke = null;
     this.#mapDirty = false;
+    this.#history.clear();
+    this.#inspected = -1;
+    this.#inspection = null;
     this.#recomputeRoute('map');
     this.emit('mapLoaded', { map: mapId });
   }
@@ -360,6 +464,69 @@ export class Game extends EventEmitter {
       });
     }
     if (!search.found) this.emit('noPath', { reason });
+    if (this.#inspected >= 0) this.#refreshInspection();
+  }
+
+  /**
+   * Revert (side 'before') or reapply (side 'after') a history entry. The
+   * explorer and flag captures move outside the history, so a wall is never
+   * put back under them, and the flag only moves back when it is still
+   * where the action left it.
+   */
+  #replay(edit, side, event, reason) {
+    const cells = [];
+    for (const [cell, values] of edit.cells) {
+      const terrain = values[side];
+      if (this.#grid.get(cell) === terrain) continue;
+      if (!TerrainCatalog.isWalkable(terrain) && this.#isOccupied(cell)) continue;
+      this.#grid.set(cell, terrain);
+      cells.push(cell);
+    }
+    let flag = null;
+    if (edit.flag) {
+      const from = side === 'before' ? edit.flag.after : edit.flag.before;
+      const to = edit.flag[side];
+      if (this.#flag === from && this.canPlaceFlag(to)) {
+        this.#flag = to;
+        flag = { from, to };
+      }
+    }
+    this.#mapDirty = !this.#history.atOrigin;
+    this.emit(event, { cells, flag });
+    this.#recomputeRoute(reason);
+  }
+
+  /** Magnifier numbers of `cell` in the current search. */
+  #inspect(cell) {
+    const grid = this.#grid;
+    const search = this.#search;
+    const terrain = grid.get(cell);
+    const walkable = grid.isWalkable(cell);
+    const g = search.gScore[cell];
+    const reached = walkable && Number.isFinite(g);
+    const h = search.heuristic.estimate(grid, cell, search.goal);
+    return {
+      cell,
+      x: grid.x(cell),
+      y: grid.y(cell),
+      terrain,
+      key: TerrainCatalog.info(terrain).key,
+      walkable,
+      reached,
+      examined: reached && search.trace.some((step) => step.cell === cell),
+      g: reached ? g : null,
+      h,
+      f: reached ? g + h : null,
+      strategy: search.strategy,
+    };
+  }
+
+  /** After a recompute: refresh the inspected cell and announce it if its numbers changed. */
+  #refreshInspection() {
+    const previous = this.#inspection;
+    const next = this.#inspect(this.#inspected);
+    this.#inspection = next;
+    if (!previous || Object.keys(next).some((key) => next[key] !== previous[key])) this.emit('cellInspected', next);
   }
 
   /** The explorer reached the flag: count it, respawn the flag far away and route to it. */

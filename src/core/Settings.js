@@ -1,6 +1,7 @@
 import { Heuristic } from './Heuristic.js';
 import { PaintTool } from './PaintTool.js';
 import { STRATEGY_IDS } from './SearchStrategy.js';
+import { Tool } from './Tool.js';
 
 /**
  * Game settings with defaults and validation. Each key declares its default
@@ -12,7 +13,7 @@ const SCHEMA = Object.freeze({
   diagonal: { default: false, valid: (v) => typeof v === 'boolean' },
   adjustHeuristic: { default: true, valid: (v) => typeof v === 'boolean' },
   creative: { default: false, valid: (v) => typeof v === 'boolean' },
-  tool: { default: 'wall', valid: (v) => PaintTool.has(v) },
+  tool: { default: 'wall', valid: (v) => Tool.has(v) },
   brushSize: { default: 1, valid: (v) => PaintTool.BRUSH_SIZES.includes(v) },
 });
 

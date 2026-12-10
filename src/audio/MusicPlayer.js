@@ -6,8 +6,9 @@ import { Synth } from './Synth.js';
  * Background music on the music bus: a look-ahead scheduler that asks the
  * MusicSequencer for the next notes and plays them on the AudioContext
  * clock. It plays only when audio is unlocked, the musicEnabled setting is
- * on and the game is not paused; pausing stops it and resuming carries on
- * from the same beat, while switching it off starts over next time.
+ * on and the game is running or showing a screen (pause menu...): a light
+ * pause stops it and leaving it carries on from the same beat, while
+ * switching it off starts over next time.
  */
 export class MusicPlayer {
   /** How far ahead notes are scheduled (s) and how often the scheduler runs (ms). */
@@ -50,6 +51,7 @@ export class MusicPlayer {
     });
     this.#game.on('paused', () => this.#sync());
     this.#game.on('resumed', () => this.#sync());
+    this.#game.on('screenChanged', () => this.#sync());
     this.#engine.onUnlock(() => this.#sync());
     this.#sync();
     return this;
@@ -66,7 +68,8 @@ export class MusicPlayer {
 
   #sync() {
     const enabled = this.#game.getSetting('musicEnabled');
-    const shouldPlay = this.#engine.unlocked && enabled && !this.#game.paused;
+    const lightPause = this.#game.paused && this.#game.screen === null;
+    const shouldPlay = this.#engine.unlocked && enabled && !lightPause;
     if (shouldPlay && !this.playing) this.#start();
     else if (!shouldPlay && this.playing) this.#stop({ resumable: enabled });
   }

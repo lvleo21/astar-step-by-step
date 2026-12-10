@@ -1,4 +1,5 @@
 import { Heuristic } from './Heuristic.js';
+import { PaintTool } from './PaintTool.js';
 import { STRATEGY_IDS } from './SearchStrategy.js';
 
 /**
@@ -10,6 +11,9 @@ const SCHEMA = Object.freeze({
   heuristic: { default: 'manhattan', valid: (v) => Heuristic.KINDS.includes(v) },
   diagonal: { default: false, valid: (v) => typeof v === 'boolean' },
   adjustHeuristic: { default: true, valid: (v) => typeof v === 'boolean' },
+  creative: { default: false, valid: (v) => typeof v === 'boolean' },
+  tool: { default: 'wall', valid: (v) => PaintTool.has(v) },
+  brushSize: { default: 1, valid: (v) => PaintTool.BRUSH_SIZES.includes(v) },
 });
 
 /** Keys whose change requires recomputing the route. */

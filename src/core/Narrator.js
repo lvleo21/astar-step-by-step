@@ -6,7 +6,7 @@ import { Terrain, TerrainCatalog } from './Terrain.js';
 /**
  * @typedef {object} NarratorMessage
  * @property {number} id increases every time the text changes (adapters re-render on change)
- * @property {string} kind what produced it: 'intro' | 'terrain' | 'route' | 'noPath' | 'flagCaptured' | 'compare' | 'magnifier' | 'map'
+ * @property {string} kind what produced it: 'intro' | 'terrain' | 'route' | 'noPath' | 'flagCaptured' | 'compare' | 'magnifier' | 'map' | 'demo'
  *   (search settings changes are narrated as 'route': they explain why the route was recomputed)
  * @property {string} text PT-BR message
  */
@@ -46,6 +46,7 @@ export class Narrator {
       if (message) this.#say(message.kind, message.text);
     });
     source.on('cellInspected', (payload) => this.#onCellInspected(payload));
+    source.on('demoStarted', (payload) => this.#onDemoStarted(payload));
     // The first map load happens while the game is built: the intro speaks then.
     let loads = 0;
     source.on('mapLoaded', ({ map }) => {
@@ -69,6 +70,21 @@ export class Narrator {
     const lesson = map ? STRINGS.narrator.mapLessons[map] : null;
     if (!lesson) return;
     this.#say('map', STRINGS.narrator.mapLoaded({ name: STRINGS.maps[map] ?? map, lesson }));
+  }
+
+  /** A demo explains its lesson with the numbers of the scoreboard it produced. */
+  #onDemoStarted({ demo, scoreboard }) {
+    const entries = {};
+    for (const [strategy, { visited, cost }] of Object.entries(scoreboard)) {
+      entries[strategy] = { visited, cost: cost === null ? STRINGS.narrator.noCost : NumberFormat.decimal(cost) };
+    }
+    const t = STRINGS.narrator.demos;
+    const { astar, dijkstra, greedy } = scoreboard;
+    const template = {
+      greedy: greedy.cost > astar.cost + 1e-9 ? t.greedyCostlier : t.greedyTie,
+      costs: astar.cost > dijkstra.cost + 1e-9 ? t.costsSuboptimal : t.costsOptimal,
+    }[demo] ?? t[demo];
+    this.#say('demo', template(entries));
   }
 
   #say(kind, text) {

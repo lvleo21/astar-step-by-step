@@ -278,6 +278,39 @@ export const STRINGS = Object.freeze({
       'Leve o explorador azul até a bandeira âmbar segurando as setas do direcional na tela. A linha coral é a melhor rota, recalculada a cada passo; ' +
       'a onda mostra a ordem em que a busca examinou as casas: borda âmbar = na fila, escurecida = visitada.',
     mapLoaded: ({ name, lesson }) => `Mapa ${name}. ${lesson}`,
+    /**
+     * Demos ("Ver no jogo" in the algorithm guide), narrated once the demo runs.
+     * Each template gets the scoreboard entries with formatted numbers
+     * ({visited, cost}) for astar, dijkstra and greedy.
+     */
+    demos: Object.freeze({
+      astar: ({ astar, dijkstra }) =>
+        'Demonstração do A*: ele examina primeiro a casa de menor f = g + h. O palpite h puxa a busca para a bandeira, ' +
+        `e o g faz ela contornar o muro sem pagar a mais. Examinou ${astar.visited} casas; o Dijkstra examina ` +
+        `${dijkstra.visited} para achar a mesma rota, de custo ${astar.cost}.`,
+      dijkstra: ({ astar, dijkstra }) =>
+        'Demonstração do Dijkstra: ele examina primeiro a casa de menor g e ignora o palpite, então a onda se espalha em círculo. ' +
+        `Examinou ${dijkstra.visited} casas; o A* acha a mesma rota, de custo ${dijkstra.cost}, examinando ${astar.visited}.`,
+      greedyCostlier: ({ astar, greedy }) =>
+        'Demonstração da gulosa, com a diagonal ligada: ela examina primeiro a casa de menor h, corre para dentro do U e só ' +
+        `depois dá a volta. Examinou só ${greedy.visited} casas, mas a rota custa ${greedy.cost} e a do A* custa ${astar.cost}: ` +
+        'olhando só o palpite, a gulosa paga mais.',
+      greedyTie: ({ astar, greedy }) =>
+        'Demonstração da gulosa, com a diagonal ligada: ela examina primeiro a casa de menor h e corre para dentro do U antes ' +
+        `de dar a volta. Examinou ${greedy.visited} casas, e nesta tela a rota empatou com a do A* (custo ${astar.cost}). ` +
+        'Numa janela mais larga o U fica maior, e a volta sai mais cara para ela.',
+      heuristics: ({ astar }) =>
+        'Demonstração das heurísticas: diagonal ligada e palpite em linha reta, a distância direta até a bandeira. ' +
+        `O A* examinou ${astar.visited} casas. Troque o palpite para Manhattan na aba Busca do menu (com a diagonal ele vira ` +
+        'octil) e compare a onda.',
+      costsSuboptimal: ({ astar, dijkstra }) =>
+        'Demonstração do palpite sem ajuste: na Cidade as ruas de estrada custam 0,5, mas o h conta 1 por casa que falta e ' +
+        `exagera. O A* deixou as ruas de lado e pagou ${astar.cost}; o Dijkstra, que não usa palpite, achou uma rota de ` +
+        `${dijkstra.cost}. Ligue o ajuste de volta na aba Busca para o A* acertar.`,
+      costsOptimal: ({ astar }) =>
+        'Demonstração do palpite sem ajuste: na Cidade as ruas de estrada custam 0,5, mas o h conta 1 por casa que falta e ' +
+        `pode exagerar. Nesta tela o A* ainda achou a rota mais barata, de custo ${astar.cost}.`,
+    }),
     /** What each ready-made map teaches, narrated when it is loaded. */
     mapLessons: Object.freeze({
       u: 'A bandeira está atrás de um muro em U: compare o A* com a gulosa, que corre para o alvo e entra na armadilha.',

@@ -39,6 +39,11 @@ export class MusicSequencer {
     return this.#playing;
   }
 
+  /** Clock time of the next step to hand out. */
+  get nextTime() {
+    return this.#time;
+  }
+
   /** Start the loop from its first bar at `time`. */
   start(time) {
     this.#step = 0;

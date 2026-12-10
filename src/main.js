@@ -14,6 +14,8 @@ import { Palette } from './ui/Palette.js';
 import { PauseController } from './ui/PauseController.js';
 import { PauseHud } from './ui/PauseHud.js';
 import { PointerPainter } from './ui/PointerPainter.js';
+import { ScoreboardPanel } from './ui/ScoreboardPanel.js';
+import { SearchSettingsSection } from './ui/SearchSettingsSection.js';
 import { SettingsPanel } from './ui/SettingsPanel.js';
 import { StepButton } from './ui/StepButton.js';
 import { ActorsLayer } from './ui/layers/ActorsLayer.js';
@@ -60,10 +62,12 @@ function boot() {
   window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', retheme);
 
   const narrator = new NarratorPanel(document.getElementById('app'));
+  const scoreboard = new ScoreboardPanel(narrator.body);
 
   // Settings panel shell (other features add sections) and pause / step mode.
   const app = document.getElementById('app');
   const settings = new SettingsPanel(app);
+  new SearchSettingsSection(game, settings.addSection('search', STRINGS.searchSettings.sectionTitle));
   const stepSection = settings.addSection('step', STRINGS.stepMode.sectionTitle);
   const stepHint = document.createElement('p');
   stepHint.className = 'settings__hint';
@@ -78,6 +82,7 @@ function boot() {
   const loop = new GameLoop(game, renderer);
   loop.onFrame((snapshot) => narrator.update(snapshot));
   loop.onFrame((snapshot) => mapPicker.update(snapshot));
+  loop.onFrame((snapshot) => scoreboard.update(snapshot));
   loop.onFrame((snapshot) => {
     pauseHud.update(snapshot);
     panelStep.update(snapshot);

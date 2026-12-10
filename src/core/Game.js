@@ -6,6 +6,7 @@ import { PaintStroke } from './PaintStroke.js';
 import { Pathfinder } from './Pathfinder.js';
 import { PlayerMotion } from './PlayerMotion.js';
 import { Random } from './Random.js';
+import { Scoreboard } from './Scoreboard.js';
 import { SearchWave } from './SearchWave.js';
 import { SEARCH_SETTING_KEYS, Settings } from './Settings.js';
 import { Terrain, TerrainCatalog } from './Terrain.js';
@@ -28,6 +29,11 @@ import { Terrain, TerrainCatalog } from './Terrain.js';
  * - paused ({})
  * - resumed ({})
  * - searchStepped ({index, total, step, x, y, strategy, isGoal, isLast, found})
+ * - scoreboardUpdated ({reason, setting, initial, strategy, heuristic, options, minCost, previousCost, scoreboard}):
+ *   emitted at the end of every route recompute, after routeChanged/noPath. `setting` is the
+ *   changed key when reason is 'settings' (else null), `initial` is true for the first search
+ *   of a map, `heuristic` the effective heuristic name and `previousCost` the cost of the
+ *   previous route (null when there was none)
  *
  * Pause and step mode: while paused, tick() freezes the explorer and the
  * wave, and direction presses are ignored. stepSearch() then reveals one
@@ -43,6 +49,8 @@ export class Game extends EventEmitter {
   #motion;
   #settings;
   #search = null;
+  /** The three strategies on the current map, start and goal (see Scoreboard). */
+  #scoreboard = null;
   #mapId;
   #seed;
   #time = 0;
@@ -72,15 +80,16 @@ export class Game extends EventEmitter {
    * @param {Record<string, unknown>} [options.settings]
    * @param {number} [options.baseStepMs]
    * @param {number} [options.waveDurationMs] time the search wave takes to replay a whole trace
+   *   (initial value of the waveDurationMs setting; settings.waveDurationMs wins)
    */
   constructor({ cols = 29, rows = 17, seed = 1, map = 'u', grid, start, goal, settings = {}, baseStepMs = 130, waveDurationMs = SearchWave.DEFAULT_DURATION_MS } = {}) {
     super();
     this.#seed = seed;
     this.#random = new Random(seed);
     this.#flagSpawner = new FlagSpawner(this.#random);
-    this.#settings = new Settings(settings);
+    this.#settings = new Settings({ waveDurationMs, ...settings });
     this.#motion = new PlayerMotion(0, { baseStepMs });
-    this.#wave = new SearchWave({ durationMs: waveDurationMs });
+    this.#wave = new SearchWave({ durationMs: this.#settings.get('waveDurationMs') });
     this.#narrator = new Narrator(this);
     if (grid) this.#install({ grid: grid.clone(), start, goal }, null);
     else this.#install(MapCatalog.build(map, cols, rows, seed), map);
@@ -142,7 +151,8 @@ export class Game extends EventEmitter {
     const changed = this.#settings.set(key, value);
     if (!changed) return false;
     this.emit('settingsChanged', { key, value });
-    if (SEARCH_SETTING_KEYS.includes(key)) this.#recomputeRoute('settings');
+    if (key === 'waveDurationMs') this.#wave.durationMs = value;
+    if (SEARCH_SETTING_KEYS.includes(key)) this.#recomputeRoute('settings', key);
     if (key === 'creative' && !value) this.endStroke();
     return true;
   }
@@ -302,6 +312,9 @@ export class Game extends EventEmitter {
         cost: search.found ? search.cost : null,
       },
       narrator: this.#narrator.toJSON(),
+      // Mini scoreboard: {astar, dijkstra, greedy} → {visited, cost (null without a route), found},
+      // all run on the current map, start and goal with the current search options.
+      scoreboard: this.#scoreboard,
       paused: this.#paused,
       // Step mode: the trace step revealed by the last stepSearch() (null outside step mode).
       searchStep:
@@ -352,10 +365,12 @@ export class Game extends EventEmitter {
     this.emit('enteredTerrain', { cell: to, terrain, key, cost });
   }
 
-  #recomputeRoute(reason) {
+  #recomputeRoute(reason, setting = null) {
     const previous = this.#search;
-    const search = Pathfinder.search(this.#grid, this.#motion.cell, this.#flag, this.#settings.searchOptions());
+    const options = this.#settings.searchOptions();
+    const search = Pathfinder.search(this.#grid, this.#motion.cell, this.#flag, options);
     this.#search = search;
+    this.#scoreboard = Scoreboard.compare(this.#grid, this.#motion.cell, this.#flag, options, search);
     this.#wave.restart(search.trace.length);
     this.#stepIndex = -1;
     const route = { found: search.found, path: search.path, cost: search.cost };
@@ -369,6 +384,17 @@ export class Game extends EventEmitter {
       });
     }
     if (!search.found) this.emit('noPath', { reason });
+    this.emit('scoreboardUpdated', {
+      reason,
+      setting,
+      initial: !previous,
+      strategy: search.strategy,
+      heuristic: search.heuristic.name,
+      options,
+      minCost: this.#grid.minCost(),
+      previousCost: previous?.found ? previous.cost : null,
+      scoreboard: this.#scoreboard,
+    });
   }
 
   /** The explorer reached the flag: count it, respawn the flag far away and route to it. */

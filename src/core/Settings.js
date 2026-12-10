@@ -1,6 +1,10 @@
 import { Heuristic } from './Heuristic.js';
 import { PaintTool } from './PaintTool.js';
 import { STRATEGY_IDS } from './SearchStrategy.js';
+import { SearchWave } from './SearchWave.js';
+
+/** Slowest allowed search wave (ms for a whole trace). */
+export const MAX_WAVE_DURATION_MS = 10000;
 
 /**
  * Game settings with defaults and validation. Each key declares its default
@@ -14,6 +18,11 @@ const SCHEMA = Object.freeze({
   creative: { default: false, valid: (v) => typeof v === 'boolean' },
   tool: { default: 'wall', valid: (v) => PaintTool.has(v) },
   brushSize: { default: 1, valid: (v) => PaintTool.BRUSH_SIZES.includes(v) },
+  // Time the search wave takes to replay a whole trace (0 = instant).
+  waveDurationMs: {
+    default: SearchWave.DEFAULT_DURATION_MS,
+    valid: (v) => typeof v === 'number' && Number.isFinite(v) && v >= 0 && v <= MAX_WAVE_DURATION_MS,
+  },
 });
 
 /** Keys whose change requires recomputing the route. */

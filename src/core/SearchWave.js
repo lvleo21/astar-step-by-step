@@ -50,6 +50,14 @@ export class SearchWave {
     return this.#durationMs;
   }
 
+  /** Change the replay speed; the wave in progress keeps how far it has got. */
+  set durationMs(durationMs) {
+    if (!(durationMs >= 0)) throw new RangeError(`Invalid wave duration: ${durationMs}`);
+    const fraction = this.#durationMs > 0 ? this.#elapsed / this.#durationMs : this.#elapsed > 0 ? 1 : 0;
+    this.#durationMs = durationMs;
+    this.#elapsed = fraction * durationMs;
+  }
+
   /** Trace length of the current wave. */
   get total() {
     return this.#total;

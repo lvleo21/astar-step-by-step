@@ -24,7 +24,16 @@ const SCHEMA = Object.freeze({
     default: SearchWave.DEFAULT_DURATION_MS,
     valid: (v) => typeof v === 'number' && Number.isFinite(v) && v >= 0 && v <= MAX_WAVE_DURATION_MS,
   },
+  // Sound (read by the audio adapter only): effects volume, background music switch and volume.
+  sfxVolume: { default: 0.6, valid: (v) => isUnitVolume(v) },
+  musicEnabled: { default: false, valid: (v) => typeof v === 'boolean' },
+  musicVolume: { default: 0.4, valid: (v) => isUnitVolume(v) },
 });
+
+/** A volume is a finite number between 0 (silent) and 1 (full). */
+function isUnitVolume(v) {
+  return typeof v === 'number' && Number.isFinite(v) && v >= 0 && v <= 1;
+}
 
 /** Keys whose change requires recomputing the route. */
 export const SEARCH_SETTING_KEYS = Object.freeze(['strategy', 'heuristic', 'diagonal', 'adjustHeuristic']);

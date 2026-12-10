@@ -79,7 +79,7 @@ export class Narrator {
     const template = { moved: t.routeMoved, settings: t.routeSettings }[reason] ?? t.routeMap;
     let text = template({ cost });
     // After a step the old cost was measured from another cell, so only compare otherwise.
-    if (reason !== 'moved' && previous.cost !== route.cost) text +=t.routeWas({ cost: NumberFormat.decimal(previous.cost) });
+    if (reason !== 'moved' && previous.cost !== route.cost) text += t.routeWas({ cost: NumberFormat.decimal(previous.cost) });
     this.#say('route', text);
   }
 }

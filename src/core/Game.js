@@ -162,7 +162,7 @@ export class Game extends EventEmitter {
     const search = Pathfinder.search(this.#grid, this.#motion.cell, this.#flag, this.#settings.searchOptions());
     this.#search = search;
     this.#wave.restart(search.trace.length);
-    const route ={ found: search.found, path: search.path, cost: search.cost };
+    const route = { found: search.found, path: search.path, cost: search.cost };
     if (!previous || !Game.#samePath(previous.path, search.path) || previous.found !== search.found) {
       this.emit('routeChanged', {
         route,

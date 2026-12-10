@@ -17,6 +17,10 @@ export const STRINGS = Object.freeze({
     u: 'Muro em U',
     empty: 'Vazio',
     swamp: 'Pântano',
+    maze: 'Labirinto',
+    city: 'Cidade',
+    beach: 'Praia',
+    random: 'Aleatório',
   }),
   strategies: Object.freeze({
     astar: 'A*',

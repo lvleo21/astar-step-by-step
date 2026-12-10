@@ -43,8 +43,8 @@ export const STRINGS = Object.freeze({
     diagonalHint: 'Segure duas direções (ex.: W+D). Cada passo diagonal custa × √2 e não corta canto de parede.',
     adjust: 'Palpite sem ajuste',
     adjustHint:
-      'Normalmente o h é multiplicado pelo custo do terreno mais barato do mapa (a estrada custa 0,5), para nunca exagerar. ' +
-      'Ligado, o h fica sem esse ajuste e pode exagerar: aí o A* às vezes erra a melhor rota.',
+      'O h deixa de ser multiplicado pelo custo do terreno mais barato (a estrada custa 0,5) e pode exagerar: ' +
+      'aí o A* às vezes perde a melhor rota.',
     waveSpeed: 'Velocidade da onda',
     waveSpeeds: Object.freeze({
       instant: 'Instantânea',

@@ -435,6 +435,137 @@ body {
   gap: 6px;
 }
 
+/* Search settings: labelled segmented controls and checkboxes with a hint. */
+.field-row {
+  margin: 0 0 12px;
+}
+
+.field-row__label {
+  display: block;
+  margin-bottom: 5px;
+  color: var(--band-mute);
+  font-size: 13px;
+}
+
+.segmented {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  padding: 3px;
+  border: 1px solid var(--overlay-line);
+  border-radius: 9px;
+  background: rgba(0, 0, 0, .18);
+}
+
+.segmented__option {
+  flex: 1 1 auto;
+  min-height: 32px;
+  padding: 5px 10px;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--band-ink);
+  font: 500 14px/1.1 var(--font-text);
+  cursor: pointer;
+}
+
+.segmented__option:hover {
+  background: rgba(255, 255, 255, .1);
+}
+
+.segmented__option[aria-pressed='true'] {
+  border-color: var(--amber);
+  background: var(--amber);
+  color: #1d1505;
+  font-weight: 600;
+}
+
+.check-row {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: center;
+  column-gap: 8px;
+  margin: 0 0 12px;
+}
+
+.check-row__input {
+  width: 18px;
+  height: 18px;
+  margin: 0;
+  accent-color: var(--amber);
+  cursor: pointer;
+}
+
+.check-row__label {
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.check-row__hint {
+  grid-column: 2;
+  margin: 2px 0 0;
+  color: var(--band-mute);
+  font-size: 13px;
+  line-height: 1.4;
+}
+
+/* Mini scoreboard inside the narrator panel. */
+.scoreboard {
+  width: 100%;
+  margin-top: 10px;
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+}
+
+.scoreboard__title {
+  padding: 8px 0 4px;
+  border-top: 1px solid var(--overlay-line);
+  color: var(--band-mute);
+  font-size: 12px;
+  text-align: left;
+}
+
+.scoreboard th,
+.scoreboard td {
+  padding: 2px 6px;
+}
+
+.scoreboard thead th {
+  color: var(--band-mute);
+  font-size: 12px;
+  font-weight: 400;
+}
+
+.scoreboard__name {
+  text-align: left;
+  font-weight: 500;
+}
+
+.scoreboard__num {
+  text-align: right;
+}
+
+.scoreboard__row.is-current {
+  background: rgba(245, 184, 46, .18);
+}
+
+.scoreboard__row.is-current .scoreboard__name {
+  box-shadow: inset 3px 0 0 var(--amber);
+  color: var(--amber);
+  font-weight: 600;
+}
+
+.scoreboard__current {
+  color: var(--band-mute);
+  font-size: 12px;
+  font-weight: 400;
+}
+
+.scoreboard td.is-worse {
+  color: var(--coral);
+  font-weight: 600;
+}
+
 /* Narrow screens: the narrator takes the top, so the HUD becomes a bottom bar. */
 @media (max-width: 900px) {
   .pause-hud {

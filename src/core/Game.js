@@ -160,6 +160,22 @@ export class Game extends EventEmitter {
     this.#install(MapCatalog.build(id, cols, rows, mapSeed), id);
   }
 
+  /**
+   * Rebuild the current ready-made map at a new grid size (the window or the
+   * cell size changed). It goes through loadMap, so the drawing and the undo
+   * history are dropped and the map is clean again. A custom map (no preset)
+   * cannot be rebuilt.
+   * @returns {boolean} whether the map was rebuilt
+   */
+  resize(cols, rows) {
+    if (!Number.isInteger(cols) || !Number.isInteger(rows) || cols < 1 || rows < 1) {
+      throw new RangeError(`Invalid grid size: ${cols}x${rows}`);
+    }
+    if (this.#mapId === null) return false;
+    this.loadMap(this.#mapId, { cols, rows });
+    return true;
+  }
+
   /** @returns {boolean} whether the value changed */
   setSetting(key, value) {
     const changed = this.#settings.set(key, value);

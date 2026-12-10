@@ -9,6 +9,7 @@ import { MapCatalog } from './core/maps/MapCatalog.js';
 import { STRINGS } from './i18n/strings.js';
 import { AboutScreen } from './ui/AboutScreen.js';
 import { AlgorithmGuide } from './ui/AlgorithmGuide.js';
+import { DemoButtons } from './ui/DemoButtons.js';
 import { AutoSave } from './ui/AutoSave.js';
 import { CanvasRenderer } from './ui/CanvasRenderer.js';
 import { CellSizeControl } from './ui/CellSizeControl.js';
@@ -129,6 +130,8 @@ function boot() {
 
   // Algorithm guide: shown whenever 'guide' is the top screen (title screen or pause menu); Voltar / Esc go back.
   const guide = new AlgorithmGuide(game, app);
+  // Demos: "Ver no jogo" at the end of the guide tabs.
+  const demos = new DemoButtons(game, guide);
 
   const loop = new GameLoop(game, renderer);
   loop.onFrame((snapshot) => narrator.update(snapshot));
@@ -151,6 +154,7 @@ function boot() {
   window.astar.about = about;
   window.astar.titleScreen = titleScreen;
   window.astar.guide = guide;
+  window.astar.demos = demos;
 }
 
 boot();

@@ -1,3 +1,4 @@
+import { DemoCatalog } from './DemoCatalog.js';
 import { EventEmitter } from './EventEmitter.js';
 import { FlagSpawner } from './FlagSpawner.js';
 import { History } from './History.js';
@@ -63,6 +64,11 @@ import { Tool } from './Tool.js';
  * start() always runs and enterStepMode() always leaves a light pause.
  * A new Game starts on the title screen (see the `screen` option).
  * - screenChanged ({screen, previous}): the top screen (null when none) and the one before
+ *
+ * Demos (see DemoCatalog.js): playDemo(id) loads a ready-made map with the
+ * search settings of one lesson of the algorithm guide, closes every screen
+ * and runs.
+ * - demoStarted ({demo, scoreboard}) last, once the demo map, its settings and its route are in place
  */
 export class Game extends EventEmitter {
   #grid;
@@ -355,6 +361,23 @@ export class Game extends EventEmitter {
     this.pause();
     this.emit('screenChanged', { screen: Screen.TITLE, previous });
     return true;
+  }
+
+  /**
+   * Run a demo: load its map, apply all of its search settings (one route
+   * recompute, on the new map), close every screen and run, even from a
+   * light pause. The map is clean and the undo history empty afterwards.
+   * @param {string} id a DemoCatalog id
+   */
+  playDemo(id) {
+    const demo = DemoCatalog.get(id);
+    this.endStroke();
+    for (const [key, value] of Object.entries(demo.settings)) {
+      if (this.#settings.set(key, value)) this.emit('settingsChanged', { key, value });
+    }
+    this.loadMap(demo.map);
+    this.start();
+    this.emit('demoStarted', { demo: id, scoreboard: this.#scoreboard });
   }
 
   /** The top screen, or null when none is open. */

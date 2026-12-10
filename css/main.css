@@ -1586,9 +1586,39 @@ body {
   font-size: 15px;
 }
 
-/* Where the "Ver no jogo" button of the Demos goes; empty until then. */
+/* "Ver no jogo": what the Demo loads, its button and the in-place question for a drawn map. */
 .guide__demo {
-  margin-top: 16px;
+  margin-top: 18px;
+  padding-top: 14px;
+  border-top: 1px solid var(--overlay-line);
+}
+
+.guide__demo-text {
+  margin: 0 0 10px;
+  color: var(--band-mute);
+  font-size: 14px;
+}
+
+.guide__demo-confirm {
+  padding: 12px 14px;
+  border: 1px solid var(--amber);
+  border-radius: 8px;
+}
+
+.guide__demo-confirm[hidden],
+.guide__demo-play[hidden] {
+  display: none;
+}
+
+.guide__demo-question {
+  margin: 0 0 10px;
+  font-weight: 600;
+}
+
+.guide__demo-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
 }
 
 .guide__demo:empty {

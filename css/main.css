@@ -1,0 +1,86 @@
+/*
+ * Visual identity from the "A* passo a passo" article: deep forest band,
+ * grass-green tiles, stone walls, amber frontier, coral route.
+ * Pixelify Sans for titles, Rubik for text. Canvas colours are read from
+ * these custom properties by src/ui/Palette.js.
+ */
+:root {
+  color-scheme: light dark;
+
+  --font-title: 'Pixelify Sans', 'Rubik', system-ui, sans-serif;
+  --font-text: 'Rubik', system-ui, sans-serif;
+
+  /* Interface */
+  --bg: light-dark(#ffffff, #0f1714);
+  --ink: light-dark(#14211b, #e4eee8);
+  --mute: light-dark(#4b5c53, #9fb2a7);
+  --band: light-dark(#1b4632, #0a1f17);
+  --band-ink: #eef6f1;
+  --band-mute: #b4cbbf;
+  --amber: #f5b82e;
+  --coral: #ff5a47;
+  --blue: #2f7bf6;
+  --overlay: light-dark(rgba(20, 33, 27, .78), rgba(10, 20, 16, .80));
+  --overlay-line: rgba(255, 255, 255, .14);
+
+  /* Field (read by the canvas) */
+  --grass: light-dark(#a8d08c, #4b7a43);
+  --grass2: light-dark(#9cc77f, #44713d);
+  --wall: light-dark(#4a4f5c, #626878);
+  --gridline: rgba(0, 0, 0, .09);
+  --route: var(--coral);
+  --routeShadow: rgba(0, 0, 0, .25);
+  --explorer: var(--blue);
+  --flag: var(--amber);
+  --pole: #3b2a1a;
+}
+
+:root[data-theme='light'] { color-scheme: light; }
+:root[data-theme='dark'] { color-scheme: dark; }
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  height: 100%;
+}
+
+body {
+  background: var(--band);
+  color: var(--ink);
+  font: 16px/1.5 var(--font-text);
+  overflow: hidden;
+  overscroll-behavior: none;
+}
+
+.app {
+  position: fixed;
+  inset: 0;
+}
+
+.field {
+  display: block;
+  width: 100%;
+  height: 100%;
+  touch-action: none;
+  outline: none;
+}
+
+:focus-visible {
+  outline: 3px solid var(--amber);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0s !important;
+    animation-duration: 0s !important;
+  }
+}

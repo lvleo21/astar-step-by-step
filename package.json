@@ -1,0 +1,10 @@
+{
+  "name": "astar-step-by-step",
+  "private": true,
+  "description": "Jogo lúdico que explica o A* passo a passo.",
+  "type": "module",
+  "scripts": {
+    "test": "node --test",
+    "start": "python3 -m http.server 8000"
+  }
+}

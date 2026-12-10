@@ -16,6 +16,7 @@ export class AudioEngine {
   #master = null;
   #sfxBus = null;
   #musicBus = null;
+  #sfxEnabled = true;
   #sfxVolume;
   #musicVolume;
   #muted = false;
@@ -52,14 +53,16 @@ export class AudioEngine {
   }
 
   /**
-   * Follow the sound settings of the game: effects and music volumes.
+   * Follow the sound settings of the game: effects switch and volume, music volume.
    * @param {import('../core/Game.js').Game} game
    */
   bindSettings(game) {
+    this.sfxEnabled = game.getSetting('sfxEnabled');
     this.sfxVolume = game.getSetting('sfxVolume');
     this.musicVolume = game.getSetting('musicVolume');
     game.on('settingsChanged', ({ key, value }) => {
-      if (key === 'sfxVolume') this.sfxVolume = value;
+      if (key === 'sfxEnabled') this.sfxEnabled = value;
+      else if (key === 'sfxVolume') this.sfxVolume = value;
       else if (key === 'musicVolume') this.musicVolume = value;
     });
     return this;
@@ -107,7 +110,17 @@ export class AudioEngine {
 
   /** Whether an effect played now would be heard. */
   get sfxAudible() {
-    return this.unlocked && !this.#muted && this.#sfxVolume > 0;
+    return this.unlocked && !this.#muted && this.#sfxEnabled && this.#sfxVolume > 0;
+  }
+
+  get sfxEnabled() {
+    return this.#sfxEnabled;
+  }
+
+  /** Switch the effects off (silencing any still ringing) or back on at the same volume. */
+  set sfxEnabled(enabled) {
+    this.#sfxEnabled = Boolean(enabled);
+    this.#apply(this.#sfxBus, this.#sfxGainVolume());
   }
 
   get sfxVolume() {
@@ -116,7 +129,7 @@ export class AudioEngine {
 
   set sfxVolume(volume) {
     this.#sfxVolume = volume;
-    this.#apply(this.#sfxBus, volume);
+    this.#apply(this.#sfxBus, this.#sfxGainVolume());
   }
 
   get musicVolume() {
@@ -144,6 +157,7 @@ export class AudioEngine {
       unlocked: this.unlocked,
       context: this.#context?.state ?? 'none',
       muted: this.#muted,
+      sfxEnabled: this.#sfxEnabled,
       sfxVolume: this.#sfxVolume,
       musicVolume: this.#musicVolume,
     };
@@ -157,10 +171,15 @@ export class AudioEngine {
     this.#master.connect(context.destination);
     this.#sfxBus = context.createGain();
     this.#musicBus = context.createGain();
-    this.#sfxBus.gain.value = AudioEngine.#curve(this.#sfxVolume);
+    this.#sfxBus.gain.value = AudioEngine.#curve(this.#sfxGainVolume());
     this.#musicBus.gain.value = AudioEngine.#curve(this.#musicVolume);
     this.#sfxBus.connect(this.#master);
     this.#musicBus.connect(this.#master);
+  }
+
+  /** Volume the effects bus plays at: 0 while effects are off, the chosen volume otherwise. */
+  #sfxGainVolume() {
+    return this.#sfxEnabled ? this.#sfxVolume : 0;
   }
 
   #apply(bus, volume) {

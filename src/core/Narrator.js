@@ -1,11 +1,13 @@
 import { NumberFormat } from '../i18n/NumberFormat.js';
 import { STRINGS } from '../i18n/strings.js';
+import { SearchCommentary } from './SearchCommentary.js';
 import { Terrain, TerrainCatalog } from './Terrain.js';
 
 /**
  * @typedef {object} NarratorMessage
  * @property {number} id increases every time the text changes (adapters re-render on change)
- * @property {string} kind what produced it: 'intro' | 'terrain' | 'route' | 'noPath' | 'flagCaptured'
+ * @property {string} kind what produced it: 'intro' | 'terrain' | 'route' | 'noPath' | 'flagCaptured' | 'compare'
+ *   (search settings changes are narrated as 'route': they explain why the route was recomputed)
  * @property {string} text PT-BR message
  */
 
@@ -21,6 +23,8 @@ export class Narrator {
   #lastTerrainKey = null;
   /** Cell of the last terrain narration, so the route recompute that follows it does not hide it. */
   #terrainCell = -1;
+  /** Explains search settings changes and compares the strategies after each recompute. */
+  #commentary = new SearchCommentary();
 
   /** @param {import('./EventEmitter.js').EventEmitter} source usually the Game */
   constructor(source) {
@@ -34,6 +38,10 @@ export class Narrator {
     source.on('paused', () => this.#say('pause', STRINGS.stepMode.paused));
     source.on('resumed', () => this.#say('pause', STRINGS.stepMode.resumed));
     source.on('searchStepped', (payload) => this.#onSearchStepped(payload));
+    source.on('scoreboardUpdated', (payload) => {
+      const message = this.#commentary.comment(payload);
+      if (message) this.#say(message.kind, message.text);
+    });
   }
 
   /** @returns {NarratorMessage} */

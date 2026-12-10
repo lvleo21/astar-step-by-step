@@ -29,6 +29,87 @@ export const STRINGS = Object.freeze({
     open: 'Abrir configurações (pausa o jogo)',
     close: 'Fechar configurações',
   }),
+  /** "Busca" section of the settings panel. */
+  searchSettings: Object.freeze({
+    sectionTitle: 'Busca',
+    algorithm: 'Algoritmo',
+    heuristic: 'Heurística (palpite h)',
+    heuristics: Object.freeze({
+      manhattan: 'Manhattan',
+      octile: 'Diagonal (octil)',
+      euclidean: 'Linha reta',
+    }),
+    diagonal: 'Pode andar na diagonal',
+    diagonalHint: 'Segure duas direções (ex.: W+D). Cada passo diagonal custa × √2 e não corta canto de parede.',
+    adjust: 'Palpite sem ajuste',
+    adjustHint:
+      'Normalmente o h é multiplicado pelo custo do terreno mais barato do mapa (a estrada custa 0,5), para nunca exagerar. ' +
+      'Ligado, o h fica sem esse ajuste e pode exagerar: aí o A* às vezes erra a melhor rota.',
+    waveSpeed: 'Velocidade da onda',
+    waveSpeeds: Object.freeze({
+      instant: 'Instantânea',
+      fast: 'Rápida',
+      medium: 'Média',
+      slow: 'Lenta',
+    }),
+  }),
+  /** Mini scoreboard in the narrator panel. */
+  scoreboard: Object.freeze({
+    title: 'Placar neste mapa',
+    strategy: 'Algoritmo',
+    visited: 'casas examinadas',
+    cost: 'custo',
+    noRoute: 'sem rota',
+    current: '(atual)',
+  }),
+  /**
+   * Narration of search settings changes and of the comparisons between
+   * strategies. Templates take already formatted values.
+   */
+  searchNarration: Object.freeze({
+    strategies: Object.freeze({
+      astar:
+        'Agora a busca é o A*: examina primeiro a casa com o menor f = g + h, somando o que já gastou (g) com o palpite do que falta (h). ' +
+        'Acha a rota mais barata examinando poucas casas.',
+      dijkstra:
+        'Agora a busca é o Dijkstra: examina primeiro a casa com o menor g, o custo até ali, e ignora o palpite. ' +
+        'Espalha em círculo para todos os lados: acha a rota mais barata, mas examina muitas casas.',
+      greedy:
+        'Agora a busca é a gulosa: examina primeiro a casa com o menor h, o palpite até a bandeira, e ignora o que já gastou. ' +
+        'Corre para o alvo examinando poucas casas, mas pode errar e pagar mais caro.',
+    }),
+    heuristics: Object.freeze({
+      manhattan: 'Palpite Manhattan: h = casas que faltam na horizontal mais na vertical, como quem só anda em 4 direções.',
+      octile:
+        'Palpite diagonal (octil): o h conta passos retos e diagonais (cada diagonal vale √2), ' +
+        'a menor distância andando em 8 direções sem obstáculos.',
+      euclidean:
+        'Palpite linha reta: h = a distância em linha reta até a bandeira. Nunca exagera, mas fica mais longe do custo real, ' +
+        'então o A* costuma examinar mais casas.',
+    }),
+    heuristicIgnored: ' O Dijkstra ignora o h, por isso a busca dele não muda.',
+    diagonalOn:
+      'Diagonal ligada: a busca e o explorador andam em 8 direções (segure duas, ex.: W+D). ' +
+      'Cada passo diagonal custa × √2 e nunca corta canto de parede.',
+    diagonalOff: 'Diagonal desligada: a busca e o explorador voltam a andar só em 4 direções.',
+    diagonalOctile: ' O palpite Manhattan vira o diagonal (octil).',
+    diagonalManhattan: ' O palpite volta a ser Manhattan.',
+    adjustOff: ({ min }) =>
+      `Palpite sem ajuste: o h agora é só a distância, sem multiplicar por ${min}, o custo do terreno mais barato do mapa.`,
+    adjustOffNoEffect: ' Neste mapa nada é mais barato que a grama, então o palpite continua sem exagerar.',
+    adjustOn: ({ min }) =>
+      `Palpite com ajuste: o h volta a ser multiplicado por ${min}, o custo do terreno mais barato do mapa, ` +
+      'então nunca exagera e o A* volta a garantir a melhor rota.',
+    newRoute: ({ cost }) => ` Rota recalculada com as novas configurações: custo ${cost}.`,
+    noRoute: ' Mesmo assim não existe caminho até a bandeira.',
+    greedyCostlier: ({ greedy, astar, diff }) =>
+      ` A rota da gulosa custa ${greedy}, mas a do A* custa ${astar}: ${diff} a mais. ` +
+      'Olhando só o palpite, ela vai direto para a bandeira sem conferir o que já gastou: caiu na armadilha e pagou mais caro.',
+    suboptimal: ({ astar, best, min }) =>
+      ` O A* achou uma rota de custo ${astar}, mas o Dijkstra mostra que dava para pagar ${best}. ` +
+      `O palpite precisa ser admissível: nunca pode exagerar o que falta. Como a estrada custa ${min}, ` +
+      'contar 1 por casa que falta exagera o caminho pela estrada, e o A* deixou essa rota de lado.',
+  }),
   /**
    * Pause and step-by-step mode: HUD, panel section, canvas label and the
    * narration of each step. Templates take already formatted values.

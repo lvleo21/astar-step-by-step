@@ -31,6 +31,7 @@ import { Tool } from './Tool.js';
  * - paused ({})
  * - resumed ({})
  * - searchStepped ({index, total, step, x, y, strategy, isGoal, isLast, found})
+ * - waveTick ({step, total, done}) when tick() reveals more steps of the animated wave
  * - scoreboardUpdated ({reason, setting, initial, strategy, heuristic, options, minCost, previousCost, scoreboard}):
  *   emitted at the end of every route recompute, after routeChanged/noPath. `setting` is the
  *   changed key when reason is 'settings' (else null), `initial` is true for the first search
@@ -131,7 +132,9 @@ export class Game extends EventEmitter {
     if (!(dt > 0) || this.#paused) return;
     this.#time += dt;
     // Advance the wave before moving: a recompute in this tick restarts it at step 0.
+    const waveStep = this.#wave.step;
     this.#wave.advance(dt);
+    if (this.#wave.step > waveStep) this.emit('waveTick', { step: this.#wave.step, total: this.#wave.total, done: this.#wave.done });
     const events = this.#motion.update(dt, this.#grid, { diagonal: this.#settings.get('diagonal') });
     for (const event of events) {
       if (event.type === 'moved') {

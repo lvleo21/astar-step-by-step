@@ -167,6 +167,16 @@ export const STRINGS = Object.freeze({
     creative: 'Modo criativo',
     creativeHint: 'Mostra a barra de ferramentas para pintar terrenos no mapa (tecla C).',
   }),
+  /** "Som" section of the settings panel. */
+  sound: Object.freeze({
+    sectionTitle: 'Som',
+    hint: 'Os sons começam depois da primeira tecla ou toque.',
+    sfxVolume: 'Volume dos efeitos',
+    music: 'Música de fundo',
+    musicHint: 'Uma música chiptune simples, em loop. Ela pausa junto com o jogo.',
+    musicVolume: 'Volume da música',
+    percent: ({ value }) => `${value}%`,
+  }),
   /** Creative mode hotbar (C shows and hides it). */
   creative: Object.freeze({
     hotbar: 'Ferramentas do modo criativo',

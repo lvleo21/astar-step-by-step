@@ -1,3 +1,7 @@
+import { AudioEngine } from './audio/AudioEngine.js';
+import { GameSoundCues } from './audio/GameSoundCues.js';
+import { MusicPlayer } from './audio/MusicPlayer.js';
+import { Sfx } from './audio/Sfx.js';
 import { Game } from './core/Game.js';
 import { MapCatalog } from './core/maps/MapCatalog.js';
 import { STRINGS } from './i18n/strings.js';
@@ -17,6 +21,7 @@ import { PointerPainter } from './ui/PointerPainter.js';
 import { ScoreboardPanel } from './ui/ScoreboardPanel.js';
 import { SearchSettingsSection } from './ui/SearchSettingsSection.js';
 import { SettingsPanel } from './ui/SettingsPanel.js';
+import { SoundSection } from './ui/SoundSection.js';
 import { StepButton } from './ui/StepButton.js';
 import { TouchDpad } from './ui/TouchDpad.js';
 import { ActorsLayer } from './ui/layers/ActorsLayer.js';
@@ -84,6 +89,13 @@ function boot() {
   new PauseController(game, settings, keyboard).attach();
   const gameSection = new GameSection(game, settings);
 
+  // Sound: nothing plays before the first key or touch (autoplay rules).
+  const audio = new AudioEngine().bindSettings(game).unlockOn(window);
+  const sfx = new Sfx(audio);
+  new GameSoundCues(game, sfx).attach();
+  const music = new MusicPlayer(audio, game).attach();
+  new SoundSection(game, settings.addSection('sound', STRINGS.sound.sectionTitle), { onEffectsPreview: () => sfx.preview() });
+
   const loop = new GameLoop(game, renderer);
   loop.onFrame((snapshot) => narrator.update(snapshot));
   loop.onFrame((snapshot) => mapPicker.update(snapshot));
@@ -101,6 +113,7 @@ function boot() {
 
   // Handy for manual checks in the devtools console.
   window.astar = { game, renderer, keyboard, loop, narrator, settings, hotbar, painter, gameSection, dpad };
+  Object.assign(window.astar, { audio, sfx, music });
 }
 
 boot();

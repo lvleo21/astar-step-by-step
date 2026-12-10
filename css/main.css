@@ -1002,3 +1002,31 @@ body {
   box-shadow: 0 0 0 1px rgba(0, 0, 0, .35), 0 0 14px rgba(245, 184, 46, .45);
   transform: translateY(3px);
 }
+
+/* Sound settings: labelled volume sliders with the value on the right. */
+.range-row {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: baseline;
+  row-gap: 4px;
+  margin: 0 0 12px;
+}
+
+.range-row__label {
+  font-weight: 500;
+}
+
+.range-row__value {
+  color: var(--band-mute);
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+
+.range-row__input {
+  grid-column: 1 / -1;
+  width: 100%;
+  min-height: 28px;
+  margin: 0;
+  accent-color: var(--amber);
+  cursor: pointer;
+}

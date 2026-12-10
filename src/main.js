@@ -6,6 +6,7 @@ import { Game } from './core/Game.js';
 import { Settings } from './core/Settings.js';
 import { MapCatalog } from './core/maps/MapCatalog.js';
 import { STRINGS } from './i18n/strings.js';
+import { AboutScreen } from './ui/AboutScreen.js';
 import { AutoSave } from './ui/AutoSave.js';
 import { CanvasRenderer } from './ui/CanvasRenderer.js';
 import { CellSizeControl } from './ui/CellSizeControl.js';
@@ -115,6 +116,9 @@ function boot() {
   // Effects and music on/off beside the gear, always visible.
   new SoundToggles(game, app, { onEffectsOn: () => sfx.preview() });
 
+  // About screen: shown whenever 'about' is the top screen; Voltar / Esc go back.
+  const about = new AboutScreen(game, app);
+
   const loop = new GameLoop(game, renderer);
   loop.onFrame((snapshot) => narrator.update(snapshot));
   loop.onFrame((snapshot) => mapPicker.update(snapshot));
@@ -133,6 +137,7 @@ function boot() {
   Object.assign(window.astar, { audio, sfx, music });
   window.astar.theme = theme;
   window.astar.autoSave = autoSave;
+  window.astar.about = about;
 }
 
 boot();

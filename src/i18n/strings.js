@@ -310,4 +310,64 @@ export const STRINGS = Object.freeze({
     flagRoute: ({ cost }) => `A busca já calculou a nova rota até ela: custo ${cost}.`,
     flagsCaptured: 'Bandeiras capturadas',
   }),
+  /**
+   * About screen: what the game is, where the idea comes from, the keyboard
+   * shortcuts and the credits. Each shortcut lists its alternatives; an
+   * alternative is a string ('Ctrl+Z': "+" joins keys pressed together,
+   * spaces separate keys shown side by side) or {keys, spoken} when the key
+   * caps need a spoken name for screen readers.
+   */
+  about: Object.freeze({
+    title: 'Sobre',
+    back: 'Voltar',
+    backHint: 'Voltar à tela anterior (Esc)',
+    gameTitle: 'O jogo',
+    game: [
+      'A* passo a passo é um jogo para aprender o algoritmo A* brincando. Você leva o explorador azul até a bandeira âmbar, ' +
+        'e a cada passo a melhor rota é recalculada e desenhada em coral.',
+      'Uma onda mostra a ordem em que a busca examinou as casas, e o narrador explica o que ela fez e por quê. ' +
+        'Dá para trocar de algoritmo (A*, Dijkstra e Gulosa), pintar terrenos no modo criativo e pausar para ver a busca ' +
+        'avançar uma casa por vez.',
+    ],
+    ideaTitle: 'De onde vem a ideia',
+    idea: [
+      'O jogo nasceu do artigo interativo "A* passo a passo", que explica o A* num visualizador: desenhar no mapa, ' +
+        'apertar Rodar e assistir. Aqui a mesma ideia virou jogo, com as cores, as fontes, as regras da busca e os mapas do artigo.',
+      'O A* foi publicado em 1968 por Peter Hart, Nils Nilsson e Bertram Raphael. Ele examina primeiro a casa com o menor ' +
+        'f = g + h: o que já gastou até ali (g) somado a um palpite do que falta até o alvo (h).',
+    ],
+    shortcutsTitle: 'Atalhos de teclado',
+    or: 'ou',
+    shortcutGroups: Object.freeze({
+      play: 'Jogando',
+      creative: 'No modo criativo',
+    }),
+    shortcuts: Object.freeze({
+      play: [
+        {
+          keys: ['W A S D', { keys: '↑ ← ↓ →', spoken: 'setas' }],
+          action: 'Andar. Segure para continuar andando; com a diagonal ligada, segure duas (ex.: W+D).',
+        },
+        { keys: ['P'], action: 'Pausa leve: o campo fica à vista e a barrinha mostra Passo e Continuar. P de novo continua.' },
+        { keys: [{ keys: '→', spoken: 'seta para a direita' }], action: 'Na pausa leve, Passo: a busca examina mais uma casa. Segure para repetir.' },
+        { keys: ['Esc'], action: 'Abre o menu de pausa. Nas telas (menu, Sobre...), volta.' },
+        { keys: ['C'], action: 'Liga e desliga o modo criativo.' },
+      ],
+      creative: [
+        { keys: [({ last }) => `1–${last}`], action: 'Escolhe a ferramenta da barra (terrenos, borracha, lupa e mover bandeira).' },
+        { keys: ['B'], action: 'Troca o pincel entre 1×1 e 3×3.' },
+        { keys: ['Ctrl+Z'], action: 'Desfaz.' },
+        { keys: ['Ctrl+Y', 'Ctrl+Shift+Z'], action: 'Refaz.' },
+      ],
+    }),
+    creditsTitle: 'Créditos',
+    fonts:
+      'Fontes Pixelify Sans (títulos) e Rubik (texto), sob a licença SIL Open Font License (OFL). ' +
+      'Os arquivos da licença acompanham as fontes no repositório.',
+    author: 'Feito por Leonardo Veras.',
+    repoLabel: 'Código no GitHub:',
+    repoUrl: 'https://github.com/lvleo21/astar-step-by-step',
+    repoText: 'github.com/lvleo21/astar-step-by-step',
+    newTab: '(abre em nova aba)',
+  }),
 });

@@ -7,6 +7,7 @@ import { KeyboardInput } from './ui/KeyboardInput.js';
 import { NarratorPanel } from './ui/NarratorPanel.js';
 import { Palette } from './ui/Palette.js';
 import { ActorsLayer } from './ui/layers/ActorsLayer.js';
+import { CelebrationLayer } from './ui/layers/CelebrationLayer.js';
 import { RouteLayer } from './ui/layers/RouteLayer.js';
 import { SearchWaveLayer } from './ui/layers/SearchWaveLayer.js';
 import { TerrainLayer } from './ui/layers/TerrainLayer.js';
@@ -28,7 +29,8 @@ function boot() {
     .addLayer(new TerrainLayer())
     .addLayer(new SearchWaveLayer())
     .addLayer(new RouteLayer({ explorerPosition: ActorsLayer.explorerPosition }))
-    .addLayer(new ActorsLayer());
+    .addLayer(new ActorsLayer())
+    .addLayer(new CelebrationLayer(game));
 
   const keyboard = new KeyboardInput(game).attach();
 

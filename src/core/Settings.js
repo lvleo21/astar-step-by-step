@@ -34,7 +34,9 @@ const SCHEMA = Object.freeze({
   cellSize: { default: 40, valid: (v) => CELL_SIZES.includes(v) },
   // Colour theme (read by the theme adapter only).
   theme: { default: 'system', valid: (v) => THEMES.includes(v) },
-  // Sound (read by the audio adapter only): effects volume, background music switch and volume.
+  // Sound (read by the audio adapter only): effects switch and volume, background music switch and volume.
+  // Switching effects off keeps their volume, so switching them back on sounds as before.
+  sfxEnabled: { default: true, valid: (v) => typeof v === 'boolean' },
   sfxVolume: { default: 0.6, valid: (v) => isUnitVolume(v) },
   musicEnabled: { default: false, valid: (v) => typeof v === 'boolean' },
   musicVolume: { default: 0.4, valid: (v) => isUnitVolume(v) },

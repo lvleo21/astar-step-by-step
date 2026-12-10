@@ -5,10 +5,13 @@ import { CanvasRenderer } from './ui/CanvasRenderer.js';
 import { ExplorerJolt } from './ui/ExplorerJolt.js';
 import { GameLoop } from './ui/GameLoop.js';
 import { GridLayout } from './ui/GridLayout.js';
+import { Hotbar } from './ui/Hotbar.js';
 import { KeyboardInput } from './ui/KeyboardInput.js';
 import { NarratorPanel } from './ui/NarratorPanel.js';
 import { Palette } from './ui/Palette.js';
+import { PointerPainter } from './ui/PointerPainter.js';
 import { ActorsLayer } from './ui/layers/ActorsLayer.js';
+import { BrushPreviewLayer } from './ui/layers/BrushPreviewLayer.js';
 import { ParticleLayer } from './ui/layers/ParticleLayer.js';
 import { RouteLayer } from './ui/layers/RouteLayer.js';
 import { SearchWaveLayer } from './ui/layers/SearchWaveLayer.js';
@@ -36,8 +39,12 @@ function boot() {
     .addLayer(new RouteLayer({ explorerPosition: ActorsLayer.explorerPosition }))
     .addLayer(new ActorsLayer({ jolt: new ExplorerJolt(game) }))
     .addLayer(new ParticleLayer(game));
+  const painter = new PointerPainter(game, renderer, canvas).attach();
+  renderer.addLayer(new BrushPreviewLayer({ hoverCell: () => painter.hoverCell }));
 
   const keyboard = new KeyboardInput(game).attach();
+  keyboard.bind('KeyC', () => game.setSetting('creative', !game.getSetting('creative')));
+  const hotbar = new Hotbar(document.getElementById('app'), game).bindKeys(keyboard);
 
   const retheme = () => palette.refresh();
   window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', retheme);
@@ -46,10 +53,12 @@ function boot() {
 
   const loop = new GameLoop(game, renderer);
   loop.onFrame((snapshot) => narrator.update(snapshot));
+  loop.onFrame((snapshot) => hotbar.update(snapshot));
+  loop.onFrame((snapshot) => painter.update(snapshot));
   loop.start();
 
   // Handy for manual checks in the devtools console.
-  window.astar = { game, renderer, keyboard, loop, narrator };
+  window.astar = { game, renderer, keyboard, loop, narrator, hotbar, painter };
 }
 
 boot();

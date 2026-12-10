@@ -23,6 +23,21 @@ export const STRINGS = Object.freeze({
     dijkstra: 'Dijkstra',
     greedy: 'Gulosa',
   }),
+  /** Creative mode hotbar (C shows and hides it). */
+  creative: Object.freeze({
+    hotbar: 'Ferramentas do modo criativo',
+    tools: Object.freeze({
+      wall: 'Parede',
+      mud: 'Lama',
+      sand: 'Areia',
+      water: 'Água',
+      road: 'Estrada',
+      eraser: 'Borracha',
+    }),
+    brush: ({ size }) => `Pincel ${size}×${size}`,
+    clear: 'Limpar mapa',
+    shortcut: ({ key }) => `atalho: ${key}`,
+  }),
   /**
    * Narrator panel and messages. Message templates take already formatted
    * values (numbers with a decimal comma, terrain names in PT-BR).

@@ -47,6 +47,9 @@
   --pole: #3b2a1a;
   --waveVisited: rgba(10, 22, 16, .26);
   --waveOpen: var(--amber);
+  --brushOutline: rgba(255, 255, 255, .95);
+  --brushShadow: rgba(0, 0, 0, .45);
+  --eraser: #f28ca6;
 }
 
 :root[data-theme='light'] { color-scheme: light; }
@@ -173,6 +176,177 @@ body {
   margin: 0;
   font: 600 18px/1.2 var(--font-text);
   font-variant-numeric: tabular-nums;
+}
+
+/* Creative mode: crosshair over the field, hotbar at the bottom centre. */
+.field.is-creative {
+  cursor: crosshair;
+}
+
+.hotbar {
+  position: absolute;
+  bottom: max(12px, env(safe-area-inset-bottom));
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: stretch;
+  gap: 6px;
+  max-width: calc(100vw - 24px);
+  padding: 6px;
+  overflow-x: auto;
+  border: 1px solid var(--overlay-line);
+  border-radius: 12px;
+  background: var(--overlay);
+  color: var(--band-ink);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  box-shadow: 0 6px 20px rgba(0, 0, 0, .25);
+  scrollbar-width: thin;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.hotbar[hidden] {
+  display: none;
+}
+
+.hotbar__divider {
+  flex: none;
+  width: 1px;
+  margin: 4px 2px;
+  background: var(--overlay-line);
+}
+
+.hotbar__slot {
+  position: relative;
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  width: 62px;
+  padding: 6px 4px 5px;
+  border: 2px solid transparent;
+  border-radius: 8px;
+  background: rgba(255, 255, 255, .06);
+  color: inherit;
+  font: 500 11px/1.1 var(--font-text);
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.hotbar__slot:hover {
+  background: rgba(255, 255, 255, .14);
+}
+
+.hotbar__slot.is-selected {
+  border-color: var(--amber);
+  background: rgba(245, 184, 46, .18);
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, .35), 0 0 12px rgba(245, 184, 46, .35);
+}
+
+.hotbar__key {
+  position: absolute;
+  top: 3px;
+  left: 5px;
+  font: 600 10px/1 var(--font-text);
+  color: var(--band-mute);
+}
+
+.hotbar__slot.is-selected .hotbar__key {
+  color: var(--amber);
+}
+
+.hotbar__label {
+  white-space: nowrap;
+}
+
+.hotbar__swatch {
+  position: relative;
+  display: block;
+  width: 30px;
+  height: 30px;
+  border-radius: 4px;
+  background: var(--grass);
+  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, .3), inset 0 -3px 0 rgba(0, 0, 0, .15);
+}
+
+.hotbar__swatch--wall {
+  background:
+    linear-gradient(to bottom, transparent 46%, rgba(0, 0, 0, .25) 46% 54%, transparent 54%),
+    linear-gradient(to right, transparent 46%, rgba(0, 0, 0, .25) 46% 54%, transparent 54%) 0 0 / 100% 50% no-repeat,
+    var(--wall);
+}
+
+.hotbar__swatch--mud {
+  background:
+    radial-gradient(circle at 30% 35%, var(--mudSpot) 0 12%, transparent 13%),
+    radial-gradient(circle at 70% 65%, var(--mudSpot) 0 10%, transparent 11%),
+    var(--mud);
+}
+
+.hotbar__swatch--sand {
+  background:
+    radial-gradient(circle at 25% 30%, var(--sandGrain) 0 6%, transparent 7%),
+    radial-gradient(circle at 65% 45%, var(--sandGrain) 0 6%, transparent 7%),
+    radial-gradient(circle at 40% 75%, var(--sandGrain) 0 6%, transparent 7%),
+    var(--sand);
+}
+
+.hotbar__swatch--water {
+  background:
+    linear-gradient(to bottom, transparent 38%, var(--waterRipple) 38% 46%, transparent 46% 64%, var(--waterRipple) 64% 72%, transparent 72%),
+    var(--water);
+}
+
+.hotbar__swatch--road {
+  background:
+    linear-gradient(to bottom, transparent 44%, var(--roadStripe) 44% 56%, transparent 56%) center / 60% 100% no-repeat,
+    linear-gradient(to bottom, var(--roadEdge) 0 10%, transparent 10% 90%, var(--roadEdge) 90%),
+    var(--road);
+}
+
+.hotbar__swatch--eraser::after {
+  content: '';
+  position: absolute;
+  inset: 30% 18%;
+  border-radius: 3px;
+  background: linear-gradient(to right, var(--eraser) 0 62%, #f7f2e4 62%);
+  box-shadow: 0 2px 0 rgba(0, 0, 0, .3);
+  transform: rotate(-30deg);
+}
+
+.hotbar__swatch--brush::after {
+  content: '';
+  position: absolute;
+  inset: 34%;
+  border: 2px solid var(--band-ink);
+  border-radius: 2px;
+}
+
+.hotbar__swatch--brush3::after {
+  inset: 10%;
+  background:
+    linear-gradient(to right, transparent 31%, var(--band-ink) 31% 37%, transparent 37% 63%, var(--band-ink) 63% 69%, transparent 69%),
+    linear-gradient(to bottom, transparent 31%, var(--band-ink) 31% 37%, transparent 37% 63%, var(--band-ink) 63% 69%, transparent 69%);
+}
+
+.hotbar__swatch--clear::before,
+.hotbar__swatch--clear::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 20%;
+  width: 60%;
+  height: 4px;
+  margin-top: -2px;
+  border-radius: 2px;
+  background: var(--coral);
+  transform: rotate(45deg);
+}
+
+.hotbar__swatch--clear::after {
+  transform: rotate(-45deg);
 }
 
 @media (prefers-reduced-motion: reduce) {

@@ -434,6 +434,21 @@ export const STRINGS = Object.freeze({
   guide: Object.freeze({
     title: 'Como funcionam os algoritmos',
     tabsLabel: 'Tópicos',
+    /** "Ver no jogo": the Demo at the end of each tab (see DemoButtons). */
+    demo: Object.freeze({
+      play: 'Ver no jogo',
+      loads: Object.freeze({
+        astar: 'Carrega o Muro em U com o A*.',
+        dijkstra: 'Carrega o mapa Vazio com o Dijkstra.',
+        greedy: 'Carrega o Muro em U com a gulosa e a diagonal ligada.',
+        heuristics: 'Carrega o mapa Vazio com o A*, a diagonal ligada e o palpite em linha reta.',
+        costs: 'Carrega a Cidade com o A* e o palpite sem ajuste.',
+      }),
+      settingsNote: 'As opções da aba Busca mudam para as da demonstração, e o jogo continua.',
+      confirm: 'Isso troca o mapa que você desenhou. Trocar?',
+      replace: 'Trocar',
+      cancel: 'Cancelar',
+    }),
     back: 'Voltar',
     backHint: 'Voltar à tela anterior (Esc)',
     tabs: Object.freeze({

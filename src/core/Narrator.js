@@ -5,7 +5,7 @@ import { Terrain, TerrainCatalog } from './Terrain.js';
 /**
  * @typedef {object} NarratorMessage
  * @property {number} id increases every time the text changes (adapters re-render on change)
- * @property {string} kind what produced it: 'intro' | 'terrain' | 'route' | 'noPath'
+ * @property {string} kind what produced it: 'intro' | 'terrain' | 'route' | 'noPath' | 'flagCaptured'
  * @property {string} text PT-BR message
  */
 
@@ -27,6 +27,7 @@ export class Narrator {
     source.on('enteredTerrain', (payload) => this.#onEnteredTerrain(payload));
     source.on('routeChanged', (payload) => this.#onRouteChanged(payload));
     source.on('noPath', () => this.#say('noPath', STRINGS.narrator.noPath));
+    source.on('flagCaptured', (payload) => this.#onFlagCaptured(payload));
     source.on('moved', ({ to }) => {
       if (to !== this.#terrainCell) this.#terrainCell = -1;
     });
@@ -81,5 +82,12 @@ export class Narrator {
     // After a step the old cost was measured from another cell, so only compare otherwise.
     if (reason !== 'moved' && previous.cost !== route.cost) text += t.routeWas({ cost: NumberFormat.decimal(previous.cost) });
     this.#say('route', text);
+  }
+
+  /** Emitted after the route to the new flag was computed, so it replaces that route message. */
+  #onFlagCaptured({ count, route }) {
+    const t = STRINGS.narrator;
+    // The flag always respawns on a reachable cell, so there is a route to announce.
+    this.#say('flagCaptured', t.flagCaptured({ count }) + t.flagRoute({ cost: NumberFormat.decimal(route.cost) }));
   }
 }

@@ -51,5 +51,10 @@ export const STRINGS = Object.freeze({
     noPath:
       'Não existe caminho até a bandeira: a busca examinou todas as casas alcançáveis e nenhuma chega lá. ' +
       'Você ainda pode andar livremente.',
+    flagCaptured: ({ count }) =>
+      `Bandeira capturada! Você já pegou ${count} ${count === 1 ? 'bandeira' : 'bandeiras'}. ` +
+      'Ela reapareceu num ponto distante, de preferência atrás de obstáculos ou terrenos caros. ',
+    flagRoute: ({ cost }) => `A busca já calculou a nova rota até ela: custo ${cost}.`,
+    flagsCaptured: 'Bandeiras capturadas',
   }),
 });

@@ -1,0 +1,45 @@
+/*
+ * Sound buttons (src/ui/SoundToggles.js): effects and music on/off, always
+ * visible in the top-right corner, left of the gear (44px + 8px gap), in the
+ * gear's style. Kept apart from main.css so the corner can grow on its own.
+ */
+.sound-toggles {
+  position: absolute;
+  top: max(12px, env(safe-area-inset-top));
+  right: calc(max(12px, env(safe-area-inset-right)) + 52px);
+  z-index: 3;
+  display: flex;
+  gap: 8px;
+}
+
+.sound-toggle {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 1px solid var(--overlay-line);
+  border-radius: 10px;
+  background: var(--overlay);
+  color: var(--band-ink);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  box-shadow: 0 6px 20px rgba(0, 0, 0, .25);
+  cursor: pointer;
+}
+
+.sound-toggle svg {
+  width: 24px;
+  height: 24px;
+}
+
+.sound-toggle[aria-pressed='false'] {
+  color: var(--band-mute);
+}
+
+/* Hover only where there is one: on touch it would stick after a tap. */
+@media (hover: hover) {
+  .sound-toggle:hover {
+    border-color: var(--amber);
+  }
+}

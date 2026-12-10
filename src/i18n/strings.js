@@ -184,6 +184,14 @@ export const STRINGS = Object.freeze({
     musicVolume: 'Volume da música',
     percent: ({ value }) => `${value}%`,
   }),
+  /** Sound buttons beside the gear: effects and music on/off (pressed = on). */
+  soundToggles: Object.freeze({
+    group: 'Som',
+    sfx: 'Efeitos sonoros',
+    music: 'Música',
+    sfxTitle: ({ on }) => (on ? 'Desligar os efeitos sonoros' : 'Ligar os efeitos sonoros'),
+    musicTitle: ({ on }) => (on ? 'Desligar a música' : 'Ligar a música'),
+  }),
   /** Creative mode hotbar (C shows and hides it). */
   creative: Object.freeze({
     hotbar: 'Ferramentas do modo criativo',

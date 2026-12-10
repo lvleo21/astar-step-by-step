@@ -33,6 +33,8 @@
   --explorer: var(--blue);
   --flag: var(--amber);
   --pole: #3b2a1a;
+  --waveVisited: rgba(10, 22, 16, .26);
+  --waveOpen: var(--amber);
 }
 
 :root[data-theme='light'] { color-scheme: light; }
@@ -74,6 +76,91 @@ body {
 :focus-visible {
   outline: 3px solid var(--amber);
   outline-offset: 2px;
+}
+
+/* Narrator: translucent panel over the top-left corner of the field. */
+.narrator {
+  position: absolute;
+  top: max(12px, env(safe-area-inset-top));
+  left: max(12px, env(safe-area-inset-left));
+  width: min(340px, calc(100vw - 24px));
+  padding: 10px 12px 12px;
+  border: 1px solid var(--overlay-line);
+  border-left: 4px solid var(--amber);
+  border-radius: 10px;
+  background: var(--overlay);
+  color: var(--band-ink);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  box-shadow: 0 6px 20px rgba(0, 0, 0, .25);
+  font-size: 14px;
+  line-height: 1.45;
+}
+
+.narrator.is-collapsed {
+  width: auto;
+  padding-bottom: 10px;
+}
+
+.narrator__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.narrator__title {
+  margin: 0;
+  font: 600 16px/1.2 var(--font-title);
+  letter-spacing: .02em;
+  color: var(--amber);
+}
+
+.narrator__toggle {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: 1px solid var(--overlay-line);
+  border-radius: 6px;
+  background: transparent;
+  color: var(--band-ink);
+  font: 14px/1 var(--font-text);
+  cursor: pointer;
+}
+
+.narrator__toggle:hover {
+  background: rgba(255, 255, 255, .1);
+}
+
+.narrator__message {
+  margin: 8px 0 10px;
+}
+
+.narrator__counters {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  margin: 0;
+  padding-top: 8px;
+  border-top: 1px solid var(--overlay-line);
+}
+
+.narrator__counter {
+  display: flex;
+  flex-direction: column-reverse;
+}
+
+.narrator__label {
+  color: var(--band-mute);
+  font-size: 12px;
+}
+
+.narrator__value {
+  margin: 0;
+  font: 600 18px/1.2 var(--font-text);
+  font-variant-numeric: tabular-nums;
 }
 
 @media (prefers-reduced-motion: reduce) {

@@ -1,0 +1,60 @@
+import { Heuristic } from './Heuristic.js';
+import { STRATEGY_IDS } from './SearchStrategy.js';
+
+/**
+ * Game settings with defaults and validation. Each key declares its default
+ * and a validator; unknown keys and invalid values are rejected.
+ */
+const SCHEMA = Object.freeze({
+  strategy: { default: 'astar', valid: (v) => STRATEGY_IDS.includes(v) },
+  heuristic: { default: 'manhattan', valid: (v) => Heuristic.KINDS.includes(v) },
+  diagonal: { default: false, valid: (v) => typeof v === 'boolean' },
+  adjustHeuristic: { default: true, valid: (v) => typeof v === 'boolean' },
+});
+
+/** Keys whose change requires recomputing the route. */
+export const SEARCH_SETTING_KEYS = Object.freeze(['strategy', 'heuristic', 'diagonal', 'adjustHeuristic']);
+
+export class Settings {
+  #values = {};
+
+  /** @param {Record<string, unknown>} [initial] invalid entries are ignored */
+  constructor(initial = {}) {
+    for (const [key, spec] of Object.entries(SCHEMA)) this.#values[key] = spec.default;
+    for (const [key, value] of Object.entries(initial)) {
+      if (Settings.isValid(key, value)) this.#values[key] = value;
+    }
+  }
+
+  static keys() {
+    return Object.keys(SCHEMA);
+  }
+
+  static isValid(key, value) {
+    return Object.hasOwn(SCHEMA, key) && SCHEMA[key].valid(value);
+  }
+
+  get(key) {
+    if (!Object.hasOwn(SCHEMA, key)) throw new RangeError(`Unknown setting: ${key}`);
+    return this.#values[key];
+  }
+
+  /** @returns {boolean} whether the value changed */
+  set(key, value) {
+    if (!Object.hasOwn(SCHEMA, key)) throw new RangeError(`Unknown setting: ${key}`);
+    if (!SCHEMA[key].valid(value)) throw new TypeError(`Invalid value for ${key}: ${value}`);
+    if (this.#values[key] === value) return false;
+    this.#values[key] = value;
+    return true;
+  }
+
+  /** The subset of settings the Pathfinder understands. */
+  searchOptions() {
+    const { strategy, heuristic, diagonal, adjustHeuristic } = this.#values;
+    return { strategy, heuristic, diagonal, adjustHeuristic };
+  }
+
+  toJSON() {
+    return { ...this.#values };
+  }
+}

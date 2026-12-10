@@ -8,6 +8,7 @@ import { Settings } from './core/Settings.js';
 import { MapCatalog } from './core/maps/MapCatalog.js';
 import { STRINGS } from './i18n/strings.js';
 import { AboutScreen } from './ui/AboutScreen.js';
+import { AlgorithmGuide } from './ui/AlgorithmGuide.js';
 import { AutoSave } from './ui/AutoSave.js';
 import { CanvasRenderer } from './ui/CanvasRenderer.js';
 import { CellSizeControl } from './ui/CellSizeControl.js';
@@ -126,6 +127,9 @@ function boot() {
   // Title screen: shown on every load (except ?map=) and from the menu's Tela inicial; Enter = Iniciar.
   const titleScreen = new TitleScreen(game, app);
 
+  // Algorithm guide: shown whenever 'guide' is the top screen (title screen or pause menu); Voltar / Esc go back.
+  const guide = new AlgorithmGuide(game, app);
+
   const loop = new GameLoop(game, renderer);
   loop.onFrame((snapshot) => narrator.update(snapshot));
   loop.onFrame((snapshot) => mapPicker.update(snapshot));
@@ -146,6 +150,7 @@ function boot() {
   window.astar.autoSave = autoSave;
   window.astar.about = about;
   window.astar.titleScreen = titleScreen;
+  window.astar.guide = guide;
 }
 
 boot();

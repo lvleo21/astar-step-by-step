@@ -1518,3 +1518,413 @@ body {
     min-height: 44px;
   }
 }
+
+/*
+ * Algorithm guide (src/ui/AlgorithmGuide.js): six tabs of text, formulas and
+ * static mini grids (src/ui/guide/MiniGrid.js). The grids use the same
+ * palette custom properties as the canvas, so they follow the theme like the
+ * field does; numbers are white with a dark halo to read on any terrain.
+ */
+:root {
+  --guide-formula-bg: rgba(255, 255, 255, .07);
+  --guide-label-ink: #ffffff;
+  --guide-label-halo: rgba(0, 0, 0, .85);
+  --guide-actor-ring: #ffffff;
+}
+
+.guide-screen {
+  width: min(800px, 100%);
+}
+
+/* Six tabs: a little less padding, so they fit side by side on a desktop card. */
+.guide-screen .tabs__tab {
+  padding-inline: 12px;
+}
+
+.screen-card.guide-screen:has(.tabs) {
+  height: min(760px, 100%);
+}
+
+.guide__text {
+  margin: 0 0 10px;
+}
+
+.guide__heading {
+  margin: 18px 0 8px;
+  padding-top: 14px;
+  border-top: 1px solid var(--overlay-line);
+  font: 600 18px/1.2 var(--font-title);
+  letter-spacing: .02em;
+  color: var(--amber);
+}
+
+.guide__formula {
+  width: fit-content;
+  max-width: 100%;
+  margin: 4px 0 12px;
+  padding: 6px 14px;
+  border-left: 3px solid var(--amber);
+  border-radius: 0 6px 6px 0;
+  background: var(--guide-formula-bg);
+  font: 600 16px/1.4 var(--font-text);
+  letter-spacing: .02em;
+}
+
+.guide__steps,
+.guide__terms {
+  margin: 0 0 10px;
+  padding-left: 1.4em;
+}
+
+.guide__step + .guide__step,
+.guide__term + .guide__term {
+  margin-top: 4px;
+}
+
+.guide__term-name {
+  color: var(--amber);
+  font-size: 15px;
+}
+
+/* Where the "Ver no jogo" button of the Demos goes; empty until then. */
+.guide__demo {
+  margin-top: 16px;
+}
+
+.guide__demo:empty {
+  display: none;
+}
+
+/* Figures: one or more grids side by side (stacked when they do not fit), a legend and a caption. */
+.guide-figure {
+  margin: 14px 0 16px;
+}
+
+.guide-figure__panels {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 12px 16px;
+}
+
+.guide-figure__panel {
+  --cell-max: 34px;
+  flex: 0 1 calc(var(--cols) * var(--cell-max));
+  min-width: min(100%, calc(var(--cols) * 24px));
+}
+
+.guide-figure__panel--large {
+  --cell-max: 60px;
+}
+
+.guide-figure__name {
+  margin: 4px 0 0;
+  font-weight: 600;
+  text-align: center;
+}
+
+.guide-figure__caption {
+  margin-top: 8px;
+  color: var(--band-mute);
+  font-size: 13px;
+}
+
+/*
+ * The card is dark in both themes (color-scheme: dark), but the palette
+ * colours use light-dark(): give the grids and swatches the page's scheme
+ * back, so they follow the theme like the field does.
+ */
+.minigrid,
+.guide-legend__swatch,
+.guide-terrains__swatch {
+  color-scheme: light dark;
+}
+
+:root[data-theme='light'] :is(.minigrid, .guide-legend__swatch, .guide-terrains__swatch) {
+  color-scheme: light;
+}
+
+:root[data-theme='dark'] :is(.minigrid, .guide-legend__swatch, .guide-terrains__swatch) {
+  color-scheme: dark;
+}
+
+/* Mini grid: one square cell per tile; numbers scale with the grid width. */
+.minigrid {
+  position: relative;
+  isolation: isolate;
+  container-type: inline-size;
+  display: grid;
+  grid-template: repeat(var(--rows), minmax(0, 1fr)) / repeat(var(--cols), minmax(0, 1fr));
+  /* The whole grid sets the cell size, so rounding leaves no gap between rows. */
+  aspect-ratio: var(--cols) / var(--rows);
+  border: 1px solid var(--overlay-line);
+  border-radius: 4px;
+  overflow: hidden;
+}
+
+.minigrid__cell {
+  position: relative;
+  box-shadow: inset 0 0 0 .5px var(--gridline);
+}
+
+.minigrid__cell--grass { background: var(--grass); }
+.minigrid__cell--wall { background: var(--wall); }
+.minigrid__cell--mud { background: var(--mud); }
+.minigrid__cell--sand { background: var(--sand); }
+.minigrid__cell--water { background: var(--water); }
+.minigrid__cell--road { background: var(--road); }
+
+/* Search wave, like the canvas: examined cells darkened, queued ones with an amber border. */
+.minigrid__cell--examined::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: var(--waveVisited);
+}
+
+.minigrid__cell--queue::before,
+.minigrid__cell--next::before {
+  content: '';
+  position: absolute;
+  inset: 7%;
+  border: 2px solid var(--waveOpen);
+  border-radius: 2px;
+}
+
+.minigrid__cell--next::before {
+  border: 3px solid var(--stepCell);
+  box-shadow: 0 0 0 1px var(--stepShadow);
+}
+
+.minigrid__route {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.minigrid__route polyline {
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.minigrid__route-shadow {
+  stroke: var(--routeShadow);
+  stroke-width: .3;
+}
+
+.minigrid__route-line {
+  stroke: var(--route);
+  stroke-width: .16;
+}
+
+.minigrid__explorer,
+.minigrid__flag,
+.minigrid__blocked,
+.minigrid__value,
+.minigrid__g,
+.minigrid__h,
+.minigrid__f {
+  position: absolute;
+  z-index: 2;
+}
+
+.minigrid__explorer {
+  inset: 22%;
+  border: 2px solid var(--guide-actor-ring);
+  border-radius: 50%;
+  background: var(--explorer);
+}
+
+.minigrid__flag::before,
+.minigrid__flag::after {
+  content: '';
+  position: absolute;
+}
+
+.minigrid__flag {
+  inset: 0;
+}
+
+.minigrid__flag::before {
+  left: 30%;
+  top: 18%;
+  width: 8%;
+  height: 66%;
+  background: var(--pole);
+}
+
+.minigrid__flag::after {
+  left: 38%;
+  top: 18%;
+  width: 40%;
+  height: 32%;
+  background: var(--flag);
+  clip-path: polygon(0 0, 100% 50%, 0 100%);
+}
+
+.minigrid__value,
+.minigrid__g,
+.minigrid__h,
+.minigrid__f,
+.minigrid__blocked {
+  color: var(--guide-label-ink);
+  font-weight: 600;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  text-shadow: 0 0 2px var(--guide-label-halo), 0 0 3px var(--guide-label-halo);
+}
+
+.minigrid__value {
+  inset: 0;
+  display: grid;
+  place-items: center;
+  font-size: calc(100cqi / var(--cols) * .38);
+}
+
+/* On the explorer's or the flag's cell the number moves to the bottom-right corner. */
+.minigrid__cell:has(.minigrid__explorer, .minigrid__flag) .minigrid__value {
+  inset: auto 6% 5% auto;
+  font-size: calc(100cqi / var(--cols) * .26);
+}
+
+.minigrid__g,
+.minigrid__h {
+  top: 8%;
+  font-size: calc(100cqi / var(--cols) * .22);
+}
+
+.minigrid__g { left: 9%; }
+.minigrid__h { right: 9%; }
+
+.minigrid__f {
+  bottom: 9%;
+  left: 0;
+  right: 0;
+  text-align: center;
+  font-size: calc(100cqi / var(--cols) * .27);
+}
+
+.minigrid__blocked {
+  inset: 0;
+  display: grid;
+  place-items: center;
+  color: var(--coral);
+  font-size: calc(100cqi / var(--cols) * .5);
+}
+
+/* Legend: one swatch per thing the figure shows. */
+.guide-legend {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 4px 14px;
+  margin: 8px 0 0;
+  padding: 0;
+  list-style: none;
+  color: var(--band-mute);
+  font-size: 12px;
+}
+
+.guide-legend__item {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.guide-legend__swatch {
+  position: relative;
+  flex: none;
+  width: 14px;
+  height: 14px;
+  border-radius: 2px;
+  background: var(--grass);
+}
+
+.guide-legend__item--explorer .guide-legend__swatch {
+  border: 2px solid var(--guide-actor-ring);
+  border-radius: 50%;
+  background: var(--explorer);
+}
+
+.guide-legend__item--flag .guide-legend__swatch {
+  background: var(--flag);
+  clip-path: polygon(0 0, 100% 50%, 0 100%);
+}
+
+.guide-legend__item--route .guide-legend__swatch {
+  height: 4px;
+  width: 18px;
+  border-radius: 2px;
+  background: var(--route);
+}
+
+.guide-legend__item--examined .guide-legend__swatch {
+  background: linear-gradient(var(--waveVisited), var(--waveVisited)), var(--grass);
+}
+
+.guide-legend__item--queue .guide-legend__swatch {
+  box-shadow: inset 0 0 0 2px var(--waveOpen);
+}
+
+.guide-legend__item--next .guide-legend__swatch {
+  box-shadow: inset 0 0 0 2px var(--stepCell);
+}
+
+.guide-legend__item--blocked .guide-legend__swatch {
+  background: transparent;
+}
+
+.guide-legend__item--blocked .guide-legend__swatch::before {
+  content: '✕';
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  color: var(--coral);
+  font-weight: 700;
+}
+
+/* Terrain costs: a swatch, the name and the cost to enter. */
+.guide-terrains {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 6px 14px;
+  margin: 4px 0 14px;
+  padding: 0;
+  list-style: none;
+}
+
+.guide-terrains__item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.guide-terrains__swatch {
+  flex: none;
+  width: 24px;
+  height: 24px;
+  border: 1px solid var(--overlay-line);
+  border-radius: 4px;
+}
+
+.guide-terrains__name {
+  flex: 1 1 auto;
+  text-transform: capitalize;
+}
+
+.guide-terrains__cost {
+  font-weight: 700;
+  color: var(--amber);
+}
+
+@media (max-width: 600px), (max-height: 540px) {
+  .screen-card.guide-screen:has(.tabs) {
+    height: 100%;
+  }
+}

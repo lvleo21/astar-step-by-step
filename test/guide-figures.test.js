@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import { Pathfinder } from '../src/core/Pathfinder.js';
 import { NumberFormat } from '../src/i18n/NumberFormat.js';
+import { STRINGS } from '../src/i18n/strings.js';
 import { GUIDE_FIGURES } from '../src/ui/guide/GuideFigures.js';
 import { parseMap } from './helpers.js';
 
@@ -144,6 +145,19 @@ for (const [id, figure] of Object.entries(GUIDE_FIGURES)) {
     }
   });
 }
+
+describe('guide figures: captions', () => {
+  it('every figure has a caption that quotes only its checked facts', () => {
+    for (const [id, figure] of Object.entries(GUIDE_FIGURES)) {
+      const text = STRINGS.guide.figures[id];
+      assert.ok(text, `no caption for ${id}`);
+      if (text.panels) assert.equal(text.panels.length, figure.panels.length, `${id}: one name per panel`);
+      const facts = Object.fromEntries(Object.entries(figure.facts ?? {}).map(([name, { value }]) => [name, shown(value)]));
+      const caption = text.caption(facts);
+      assert.doesNotMatch(caption, /undefined/, `${id}: the caption quotes a number the figure does not check`);
+    }
+  });
+});
 
 describe('guide figures: the lessons they show', () => {
   const cost = (id, panel) => run(GUIDE_FIGURES[id].panels[panel]).result.cost;

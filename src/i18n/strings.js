@@ -392,4 +392,203 @@ export const STRINGS = Object.freeze({
     toTitle: 'Tela inicial',
     toTitleHint: 'Voltar à tela inicial sem perder o jogo',
   }),
+  /**
+   * Algorithm guide ("Como funcionam os algoritmos", src/ui/AlgorithmGuide.js):
+   * one entry per tab under pages, the mini grid captions under figures.
+   * Captions get the numbers of src/ui/guide/GuideFigures.js already
+   * formatted; test/guide-figures.test.js checks them against the search.
+   */
+  guide: Object.freeze({
+    title: 'Como funcionam os algoritmos',
+    tabsLabel: 'Tópicos',
+    back: 'Voltar',
+    backHint: 'Voltar à tela anterior (Esc)',
+    tabs: Object.freeze({
+      search: 'Como a busca funciona',
+      astar: 'A*',
+      dijkstra: 'Dijkstra',
+      greedy: 'Gulosa',
+      heuristics: 'Heurísticas',
+      costs: 'Custos e palpite',
+    }),
+    legend: Object.freeze({
+      explorer: 'Explorador',
+      flag: 'Bandeira',
+      route: 'Rota',
+      examined: 'Examinada',
+      queue: 'Na fila',
+      next: 'Próxima da fila',
+      blocked: 'Passo proibido',
+    }),
+    terrainsLabel: 'Custo para entrar em cada terreno',
+    wallCost: 'não passa',
+    pages: Object.freeze({
+      search: Object.freeze({
+        intro:
+          'O jogo não testa todos os caminhos possíveis até a bandeira. Ele faz uma busca: guarda uma fila de casas para examinar, ' +
+          'que começa só com a casa do explorador, e repete três passos até chegar à bandeira.',
+        steps: [
+          'Tira da fila a casa mais promissora.',
+          'Examina essa casa: ela fica escurecida no mapa e não volta mais para a fila.',
+          'Coloca na fila os vizinhos que ainda não foram examinados, anotando quanto custou chegar em cada um. ' +
+            'Se achar um caminho mais barato para um vizinho que já estava na fila, troca a anotação.',
+        ],
+        end:
+          'A busca para quando examina a casa da bandeira. Cada casa lembra de qual vizinho veio, então a rota é refeita ' +
+          'de trás para a frente, da bandeira até o explorador. Se a fila esvaziar antes disso, não existe caminho.',
+        numbersTitle: 'Os três números',
+        numbers: [
+          'g: quanto já se gastou do explorador até a casa, somando o custo de cada casa em que se entrou.',
+          'h: um palpite de quanto falta até a bandeira. É uma conta rápida, que não enxerga paredes nem terrenos.',
+          'f: a soma dos dois, uma estimativa do custo total de uma rota que passe por ali.',
+        ],
+        formula: 'f = g + h',
+        priority:
+          'O que muda de um algoritmo para outro é só o número usado para escolher a casa mais promissora: o A* pega a de menor f, ' +
+          'o Dijkstra a de menor g e a gulosa a de menor h. Quando dá empate, o jogo prefere a casa de menor h, a que parece mais perto ' +
+          'da bandeira. Se ainda empatar, vai a que entrou primeiro na fila.',
+        inGame:
+          'No jogo, a onda mostra essa busca: as casas escurecidas já foram examinadas e as de borda amarela estão na fila. ' +
+          'Na pausa leve (tecla P), o botão Passo (ou a tecla →) examina uma casa por vez, e o narrador mostra o g, o h e o f de cada uma.',
+      }),
+      astar: Object.freeze({
+        intro:
+          'O A* escolhe sempre a casa da fila com o menor f. Assim ele pesa as duas coisas: o que já gastou (g) e o que acha que ainda ' +
+          'falta (h). Uma casa barata de alcançar, mas longe da bandeira, perde para outra um pouco mais cara que está no caminho certo.',
+        formula: 'prioridade = f = g + h',
+        guarantee:
+          'Se o palpite h nunca passa do custo real que falta, o A* garante a rota mais barata e costuma examinar bem menos casas ' +
+          'que o Dijkstra. Um palpite assim se chama admissível. A aba Custos e palpite mostra como o jogo cuida disso e o que ' +
+          'acontece quando o palpite exagera.',
+        family:
+          'Dá para ver os três algoritmos como um só, mudando o peso de cada número: com h = 0, o A* vira o Dijkstra; ' +
+          'esquecendo o g, vira a gulosa.',
+      }),
+      dijkstra: Object.freeze({
+        intro:
+          'O Dijkstra escolhe sempre a casa da fila com o menor g, o custo do caminho até ela, e não usa palpite nenhum. ' +
+          'A busca se espalha como uma onda, para todos os lados ao mesmo tempo, sempre pelas casas mais baratas de alcançar.',
+        formula: 'prioridade = g',
+        guarantee:
+          'Como as casas saem da fila em ordem de custo, quando a bandeira é examinada não existe caminho mais barato até ela: ' +
+          'o Dijkstra sempre acha a melhor rota. O preço é examinar muitas casas, até as que ficam para trás do explorador.',
+        tie:
+          'Quando duas casas da fila têm o mesmo g, o jogo examina primeiro a de menor h. O palpite só desempata; quem manda na ordem é o g.',
+      }),
+      greedy: Object.freeze({
+        intro:
+          'A gulosa escolhe sempre a casa da fila com o menor h: a que parece mais perto da bandeira. Ela não olha o g, ' +
+          'ou seja, não liga para quanto já gastou para chegar até ali.',
+        formula: 'prioridade = h',
+        tradeoff:
+          'Costuma examinar poucas casas e chegar logo à bandeira, mas não garante a melhor rota. Como o palpite não enxerga ' +
+          'paredes nem terrenos, ela pode cair numa armadilha ou atravessar terreno caro.',
+        when: 'Ela vale a pena quando o caminho é quase livre e responder rápido importa mais do que pagar o mínimo.',
+      }),
+      heuristics: Object.freeze({
+        intro:
+          'A heurística é a conta que dá o palpite h: uma distância rápida até a bandeira, que ignora paredes e terrenos. ' +
+          'Quanto mais perto do custo real ela chega, menos casas o A* examina. Mas ela não pode passar do custo real, ' +
+          'senão o A* pode perder a melhor rota.',
+        axes: 'Nas fórmulas, dx e dy são quantas casas faltam até a bandeira na horizontal e na vertical.',
+        manhattan:
+          'Manhattan soma as duas: é o tamanho exato do caminho num mapa vazio andando só em 4 direções, ' +
+          'como quem anda pelas quadras de uma cidade.',
+        manhattanFormula: 'Manhattan: h = dx + dy',
+        octile:
+          'Octil anda na diagonal enquanto dá e reto no resto: são “menor” passos diagonais de √2 e “maior − menor” passos retos, ' +
+          'onde maior e menor são o maior e o menor entre dx e dy. É o tamanho exato do caminho num mapa vazio andando em 8 direções. ' +
+          'No jogo, a Manhattan vira octil sozinha quando a diagonal é ligada.',
+        octileFormula: 'Octil: h = √2 × menor + (maior − menor)',
+        euclidean:
+          'Linha reta é a distância de régua, como um pássaro voando até a bandeira. Nunca exagera, mas fica abaixo das outras ' +
+          'duas, então o A* costuma examinar mais casas para achar uma rota do mesmo custo.',
+        euclideanFormula: 'Linha reta: h = √(dx² + dy²)',
+        inGame:
+          'Na aba Busca do menu, a opção Heurística escolhe entre Manhattan e Linha reta. Em qualquer uma, o jogo ainda multiplica ' +
+          'o h pelo custo do terreno mais barato do mapa (veja Custos e palpite).',
+        diagonalTitle: 'Andando na diagonal',
+        diagonal:
+          'Com a diagonal ligada, a busca e o explorador andam em 8 direções. Um passo diagonal custa o custo do terreno vezes √2 ' +
+          '(cerca de 1,41), porque a diagonal de um quadrado é mais comprida que o lado. E não vale cortar canto: o passo diagonal ' +
+          'só é permitido se as duas casas ao lado dele estiverem livres de parede.',
+      }),
+      costs: Object.freeze({
+        intro:
+          'Cada terreno tem um custo, cobrado ao entrar na casa. A casa onde o explorador já está não conta; a da bandeira conta. ' +
+          'Parede não se atravessa.',
+        diagonal: 'Com a diagonal ligada, entrar numa casa pela diagonal custa o custo dela × √2: na lama, 5 × 1,41 ≈ 7,1.',
+        routes:
+          'Os custos explicam por que a rota nem sempre é a mais curta: às vezes vale andar mais casas de grama para não pisar ' +
+          'na lama, ou dar uma volta pela estrada.',
+        admissibleTitle: 'Um palpite que não exagera',
+        admissible:
+          'O A* só garante a melhor rota se o palpite for admissível: o h nunca pode ser maior que o custo real do que falta. ' +
+          'Contar 1 por casa funciona enquanto nenhum terreno custa menos que 1. A estrada custa 0,5, então, numa rota pela ' +
+          'estrada, contar 1 por casa exagera.',
+        adjust:
+          'Por isso o jogo multiplica o h pelo custo do terreno mais barato que existe no mapa: 0,5 se houver estrada, ' +
+          '1 se o mais barato for a grama. Assim o palpite nunca exagera.',
+        formula: 'h = distância × custo do terreno mais barato do mapa',
+        unadjusted:
+          'A opção Palpite sem ajuste, na aba Busca do menu, desliga essa multiplicação: o h passa a ser só a distância. ' +
+          'Onde o terreno mais barato é a grama, nada muda. Com estrada, o palpite pode exagerar e o A* às vezes perde a melhor ' +
+          'rota, como no mapa Cidade.',
+      }),
+    }),
+    figures: Object.freeze({
+      searchStep: Object.freeze({
+        caption: ({ examined, queued, f, h }) =>
+          `O A* depois de examinar ${examined} casas: a do explorador e a da direita dele. Em cada casa da fila, o g fica em cima ` +
+          `à esquerda, o h em cima à direita e o f embaixo. As ${queued} casas da fila empatam em f = ${f}. Ganham as duas com ` +
+          `h = ${h}, mais perto da bandeira, e entre elas a que entrou primeiro na fila, marcada como a próxima.`,
+      }),
+      astarU: Object.freeze({
+        caption: ({ cost, visited }) =>
+          `Muro em U, andando em 4 direções. O A* achou a rota mais barata, de custo ${cost}, examinando ${visited} casas. ` +
+          'Ele também examina o miolo do U: até esbarrar na parede, aquelas casas pareciam boas, porque ficam mais perto da bandeira.',
+      }),
+      dijkstraWave: Object.freeze({
+        caption: ({ cost, visited, mudG }) =>
+          'Cada número é o g da casa: quanto custa chegar nela. A cada anel, a onda fica 1 mais cara. A lama custa 5 para entrar, ' +
+          `então a casa de lama tem g = ${mudG}, e a rota, de custo ${cost}, desvia dela. A busca examinou ${visited} casas.`,
+      }),
+      dijkstraU: Object.freeze({
+        caption: ({ cost, visited, astarVisited }) =>
+          `No mesmo Muro em U da aba A*, o Dijkstra também acha a rota de custo ${cost}, mas examina ${visited} casas, ` +
+          `contra ${astarVisited} do A*: quase o mapa todo.`,
+      }),
+      greedyTrap: Object.freeze({
+        panels: ['Gulosa', 'A*'],
+        caption: ({ cost, visited, astarCost, astarVisited, straightCost }) =>
+          'Muro em U com a diagonal ligada. A gulosa corre reto para dentro do U, porque ali cada casa parece mais perto da ' +
+          `bandeira, esbarra na parede e só então dá a volta. Examina só ${visited} casas, mas a rota custa ${cost}; ` +
+          `o A* examina ${astarVisited} e paga ${astarCost}. Andando em 4 direções, as duas rotas custariam ${straightCost}: ` +
+          'a gulosa entra no U do mesmo jeito, mas ali há muitos caminhos igualmente curtos e ela dá sorte.',
+      }),
+      greedyMud: Object.freeze({
+        panels: ['Gulosa', 'A*'],
+        caption: ({ cost, astarCost }) =>
+          `Entrar na lama custa 5. A gulosa atravessa a lama em linha reta e paga ${cost}; o A* dá a volta pela grama e paga ${astarCost}.`,
+      }),
+      heuristics: Object.freeze({
+        panels: ['Manhattan', 'Octil', 'Linha reta'],
+        caption: ({ manhattan, octile, euclidean }) =>
+          'O h de cada casa até a bandeira, no canto de baixo, num mapa vazio. Da casa do explorador, o palpite é ' +
+          `${manhattan} na Manhattan, ${octile} na octil e ${euclidean} na linha reta.`,
+      }),
+      diagonalSteps: Object.freeze({
+        caption: ({ straight, diagonal }) =>
+          `O custo de cada passo saindo do explorador, na grama: ${straight} em linha reta e ${diagonal} na diagonal. ` +
+          'As duas diagonais de cima passariam raspando no canto da parede, então ficam proibidas.',
+      }),
+      roadGuess: Object.freeze({
+        panels: ['Com ajuste', 'Sem ajuste'],
+        caption: ({ cost, h, rawCost, rawH }) =>
+          `A* num mapa com uma estrada em cima. Com ajuste, o palpite na casa do explorador é ${h} (${rawH} casas × 0,5), ` +
+          `e o A* acha a rota pela estrada, de custo ${cost}. Sem ajuste, o palpite é ${rawH}, mais que os ${cost} que realmente ` +
+          `faltam: ele exagera, o A* nem chega a examinar a estrada e fica com a rota pela grama, de custo ${rawCost}.`,
+      }),
+    }),
+  }),
 });

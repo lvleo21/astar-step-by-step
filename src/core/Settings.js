@@ -1,5 +1,9 @@
 import { Heuristic } from './Heuristic.js';
 import { STRATEGY_IDS } from './SearchStrategy.js';
+import { SearchWave } from './SearchWave.js';
+
+/** Slowest allowed search wave (ms for a whole trace). */
+export const MAX_WAVE_DURATION_MS = 10000;
 
 /**
  * Game settings with defaults and validation. Each key declares its default
@@ -10,6 +14,11 @@ const SCHEMA = Object.freeze({
   heuristic: { default: 'manhattan', valid: (v) => Heuristic.KINDS.includes(v) },
   diagonal: { default: false, valid: (v) => typeof v === 'boolean' },
   adjustHeuristic: { default: true, valid: (v) => typeof v === 'boolean' },
+  // Time the search wave takes to replay a whole trace (0 = instant).
+  waveDurationMs: {
+    default: SearchWave.DEFAULT_DURATION_MS,
+    valid: (v) => typeof v === 'number' && Number.isFinite(v) && v >= 0 && v <= MAX_WAVE_DURATION_MS,
+  },
 });
 
 /** Keys whose change requires recomputing the route. */

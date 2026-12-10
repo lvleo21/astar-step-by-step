@@ -268,6 +268,28 @@ describe('Game: start and title screen', () => {
     assert.notEqual(game.snapshot().player.cell, parseMap(OPEN_FIELD).start);
   });
 
+  it('starting from the title screen on load keeps the intro narration', () => {
+    const game = gameFrom(OPEN_FIELD, { screen: Screen.TITLE });
+    const intro = game.snapshot().narrator;
+    assert.equal(intro.kind, 'intro');
+    game.start();
+    assert.deepEqual(game.snapshot().narrator, intro);
+  });
+
+  it('starting again after pausing from the menu says the game resumed', () => {
+    const game = gameFrom(OPEN_FIELD, { screen: Screen.TITLE });
+    const intro = game.snapshot().narrator;
+    game.start();
+    game.openScreen(Screen.MENU);
+    const paused = game.snapshot().narrator;
+    game.goToTitle();
+    game.start();
+    const resumed = game.snapshot().narrator;
+    assert.equal(resumed.kind, 'pause');
+    assert.notEqual(resumed.text, intro.text);
+    assert.notEqual(resumed.text, paused.text);
+  });
+
   for (const screen of [Screen.ABOUT, Screen.GUIDE, Screen.SETTINGS]) {
     it(`opening ${screen} over the title screen and going back returns to it`, () => {
       const game = gameFrom(OPEN_FIELD, { screen: Screen.TITLE });

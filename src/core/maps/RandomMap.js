@@ -39,10 +39,14 @@ export class RandomMap extends MapPreset {
     const walls = Math.max(2, Math.round(area / RandomMap.CELLS_PER_WALL));
     for (let k = 0; k < walls; k++) RandomMap.#segment(grid, rng, 0.1 + rng.next() * 0.25, Terrain.WALL);
 
+    // Explorer and flag stay in the middle band of rows, clear of the HUD
+    // corners; the explorer below the middle, away from the narrator panel.
     const side = Math.max(2, Math.floor(cols / 4));
-    const start = grid.index(rng.int(side), rng.int(rows));
+    const band = { y0: rows >> 2, y1: rows - (rows >> 2) };
+    const startY = (rows >> 1) + rng.int(Math.max(1, band.y1 - (rows >> 1)));
+    const start = grid.index(rng.int(side), startY);
     grid.set(start, Terrain.GRASS);
-    let goals = RandomMap.#reachableColumns(grid, start, cols - side, cols);
+    let goals = RandomMap.#reachableCells(grid, start, cols - side, cols, band);
     if (goals.length === 0) {
       // Walls cut the map in two: open the explorer's row from side to side.
       const y = grid.y(start);
@@ -50,20 +54,21 @@ export class RandomMap extends MapPreset {
         const cell = grid.index(x, y);
         if (!grid.isWalkable(cell)) grid.set(cell, Terrain.GRASS);
       }
-      goals = RandomMap.#reachableColumns(grid, start, cols - side, cols);
+      goals = RandomMap.#reachableCells(grid, start, cols - side, cols, band);
     }
     const goal = rng.pick(goals);
     grid.set(goal, Terrain.GRASS);
     return { grid, start, goal };
   }
 
-  /** Cells reachable from `from` whose column is in [x0, x1). */
-  static #reachableColumns(grid, from, x0, x1) {
+  /** Cells reachable from `from` with a column in [x0, x1) and a row in [y0, y1). */
+  static #reachableCells(grid, from, x0, x1, { y0, y1 }) {
     const costs = Pathfinder.distancesFrom(grid, from);
     const cells = [];
     for (let cell = 0; cell < grid.size; cell++) {
       const x = grid.x(cell);
-      if (cell !== from && x >= x0 && x < x1 && Number.isFinite(costs[cell])) cells.push(cell);
+      const y = grid.y(cell);
+      if (cell !== from && x >= x0 && x < x1 && y >= y0 && y < y1 && Number.isFinite(costs[cell])) cells.push(cell);
     }
     return cells;
   }

@@ -6,8 +6,8 @@ import { MapPreset } from './MapPreset.js';
  * "Labirinto": a maze carved by a recursive backtracker (like the article),
  * plus a few extra openings so there is more than one way through. Rooms sit
  * on the even coordinates and the walls between them are knocked down as the
- * backtracker walks; the explorer starts in the top-left room and the flag
- * waits in the bottom-right one.
+ * backtracker walks; the explorer starts in a room on the left edge and the
+ * flag waits in one on the right edge, both near the middle row.
  */
 export class MazeMap extends MapPreset {
   /** Extra walls opened after carving, as a fraction of the number of rooms. */
@@ -68,8 +68,10 @@ export class MazeMap extends MapPreset {
       grid.set(separators[k], Terrain.GRASS);
     }
 
-    const start = room(0, 0);
-    const goal = room(roomCols - 1, roomRows - 1);
+    // Middle rows, like the other presets: the corners sit under the HUD.
+    const middle = (roomRows - 1) >> 1;
+    const start = room(0, middle);
+    const goal = room(roomCols - 1, roomRows - 1 - middle);
     return { grid, start, goal };
   }
 

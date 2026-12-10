@@ -9,6 +9,12 @@
 //   {"keyCtrl": "KeyZ"}                ctrl+key
 //   {"click": [x, y]}                  mouse click at CSS px
 //   {"drag": [[x1, y1], [x2, y2]], "steps": 10}
+//   {"touchDown": [[x, y], ...]}       put fingers down (one per point; finger i keeps id i)
+//   {"touchMove": [[x, y], ...]}       move the fingers that are down (same order)
+//   {"touchUp": true}                  lift every finger
+//   {"touchCancel": true}              cancel every finger (pointercancel)
+//   {"touchDrag": [[x1, y1], [x2, y2]], "steps": 10}   one-finger drag
+//   (touch steps use Input.dispatchTouchEvent; pass --touch for pointer: coarse and a mobile viewport)
 //   {"eval": "js expression"}          prints JSON result
 //   {"screenshot": "/abs/path.png"}
 // Prints console messages and uncaught exceptions at the end. Exit code 2 if any exception.
@@ -82,6 +88,8 @@ function keyInfo(code) {
 }
 const keyEvent = (type, code, modifiers = 0) => { const k = keyInfo(code); return page('Input.dispatchKeyEvent', { type, modifiers, ...k, ...(type === 'keyDown' && k.text && !modifiers ? { type: 'keyDown' } : {}) }); };
 const mouse = (type, x, y, buttons = 0) => page('Input.dispatchMouseEvent', { type, x, y, button: 'left', buttons, clickCount: 1 });
+const touchPoints = (points) => points.map(([x, y], id) => ({ x, y, id, radiusX: 4, radiusY: 4, force: 1 }));
+const touchEvent = (type, points = []) => page('Input.dispatchTouchEvent', { type, touchPoints: touchPoints(points) });
 
 for (const step of steps) {
   if ('wait' in step) await sleep(step.wait);
@@ -91,6 +99,11 @@ for (const step of steps) {
   else if ('keyCtrl' in step) { await keyEvent('keyDown', step.keyCtrl, 2); await keyEvent('keyUp', step.keyCtrl, 2); }
   else if ('click' in step) { const [x, y] = step.click; await mouse('mouseMoved', x, y); await mouse('mousePressed', x, y, 1); await mouse('mouseReleased', x, y); }
   else if ('drag' in step) { const [[x1, y1], [x2, y2]] = step.drag; const n = step.steps ?? 10; await mouse('mouseMoved', x1, y1); await mouse('mousePressed', x1, y1, 1); for (let i = 1; i <= n; i++) await mouse('mouseMoved', x1 + ((x2 - x1) * i) / n, y1 + ((y2 - y1) * i) / n, 1); await mouse('mouseReleased', x2, y2); }
+  else if ('touchDown' in step) await touchEvent('touchStart', step.touchDown);
+  else if ('touchMove' in step) await touchEvent('touchMove', step.touchMove);
+  else if ('touchUp' in step) await touchEvent('touchEnd');
+  else if ('touchCancel' in step) await touchEvent('touchCancel');
+  else if ('touchDrag' in step) { const [[x1, y1], [x2, y2]] = step.touchDrag; const n = step.steps ?? 10; await touchEvent('touchStart', [[x1, y1]]); for (let i = 1; i <= n; i++) await touchEvent('touchMove', [[x1 + ((x2 - x1) * i) / n, y1 + ((y2 - y1) * i) / n]]); await touchEvent('touchEnd'); }
   else if ('eval' in step) { const r = await page('Runtime.evaluate', { expression: step.eval, returnByValue: true, awaitPromise: true }); console.log('[eval]', JSON.stringify(r.result.value ?? r.exceptionDetails?.exception?.description ?? r.result.description)); }
   else if ('screenshot' in step) { const { data } = await page('Page.captureScreenshot', { format: 'png' }); writeFileSync(step.screenshot, Buffer.from(data, 'base64')); console.log('[screenshot]', step.screenshot); }
 }

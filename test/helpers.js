@@ -4,10 +4,15 @@ import { Terrain } from '../src/core/Terrain.js';
 /**
  * ASCII legend for test maps. Extend it when new terrains are added.
  * S = explorer start (grass), G = flag/goal (grass).
+ * ~ = mud (5), : = sand (2), w = water (3), = = road (0.5).
  */
 export const LEGEND = Object.freeze({
   '.': Terrain.GRASS,
   '#': Terrain.WALL,
+  '~': Terrain.MUD,
+  ':': Terrain.SAND,
+  w: Terrain.WATER,
+  '=': Terrain.ROAD,
   S: Terrain.GRASS,
   G: Terrain.GRASS,
 });

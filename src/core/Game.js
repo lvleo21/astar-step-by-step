@@ -204,9 +204,10 @@ export class Game extends EventEmitter {
       // How far the animated replay of search.trace has got: steps [0, wave.step) are painted.
       wave: this.#wave.toJSON(),
       // Size of the current search: open list and examined cells at its end, route cost (null without a route).
+      // In step mode, open list and examined cells are those of the current step.
       counters: {
-        open: search.trace.at(-1)?.openSize ?? 0,
-        visited: search.visitedCount,
+        open: (this.#stepIndex < 0 ? search.trace.at(-1) : search.trace[this.#stepIndex])?.openSize ?? 0,
+        visited: this.#stepIndex < 0 ? search.visitedCount : search.trace[this.#stepIndex].closedSize,
         cost: search.found ? search.cost : null,
       },
       narrator: this.#narrator.toJSON(),

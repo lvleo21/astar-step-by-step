@@ -149,6 +149,18 @@ describe('Game: step mode', () => {
     assert.equal(game.snapshot().searchStep.index, 0);
   });
 
+  it('counters show the open list and examined cells at the current step', () => {
+    const game = gameFrom(OPEN_FIELD);
+    game.pause();
+    game.stepSearch();
+    game.stepSearch();
+    const { counters, search } = game.snapshot();
+    assert.equal(counters.visited, 2);
+    assert.equal(counters.open, search.trace[1].openSize);
+    game.resume();
+    assert.equal(game.snapshot().counters.visited, search.visitedCount);
+  });
+
   it('does not move the explorer', () => {
     const game = gameFrom(OPEN_FIELD);
     game.pause();

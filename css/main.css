@@ -35,6 +35,10 @@
   --pole: #3b2a1a;
   --waveVisited: rgba(10, 22, 16, .26);
   --waveOpen: var(--amber);
+  --stepCell: #ffffff;
+  --stepShadow: rgba(0, 0, 0, .35);
+  --stepGuess: var(--amber);
+  --stepLabelBg: rgba(15, 23, 20, .85);
 }
 
 :root[data-theme='light'] { color-scheme: light; }
@@ -161,6 +165,240 @@ body {
   margin: 0;
   font: 600 18px/1.2 var(--font-text);
   font-variant-numeric: tabular-nums;
+}
+
+/* Settings: gear in the top-right corner and the drawer it opens below it. */
+.settings-gear {
+  position: absolute;
+  top: max(12px, env(safe-area-inset-top));
+  right: max(12px, env(safe-area-inset-right));
+  z-index: 3;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 1px solid var(--overlay-line);
+  border-radius: 10px;
+  background: var(--overlay);
+  color: var(--band-ink);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  box-shadow: 0 6px 20px rgba(0, 0, 0, .25);
+  cursor: pointer;
+}
+
+.settings-gear svg {
+  width: 24px;
+  height: 24px;
+  transition: transform .3s ease;
+}
+
+.settings-gear:hover svg,
+.settings-gear.is-active svg {
+  transform: rotate(60deg);
+}
+
+.settings-gear.is-active {
+  color: var(--amber);
+  border-color: var(--amber);
+}
+
+.settings {
+  position: absolute;
+  top: calc(max(12px, env(safe-area-inset-top)) + 52px);
+  right: max(12px, env(safe-area-inset-right));
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  width: min(360px, calc(100vw - 24px));
+  max-height: calc(100% - max(12px, env(safe-area-inset-top)) - 64px);
+  border: 1px solid var(--overlay-line);
+  border-top: 4px solid var(--amber);
+  border-radius: 10px;
+  background: var(--overlay);
+  color: var(--band-ink);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, .35);
+  font-size: 14px;
+  line-height: 1.45;
+  animation: settings-in .18s ease-out;
+}
+
+.settings[hidden] {
+  display: none;
+}
+
+@keyframes settings-in {
+  from { opacity: 0; transform: translateY(-6px); }
+  to { opacity: 1; transform: none; }
+}
+
+.settings__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 12px;
+  border-bottom: 1px solid var(--overlay-line);
+}
+
+.settings__title {
+  margin: 0;
+  font: 600 18px/1.2 var(--font-title);
+  letter-spacing: .02em;
+  color: var(--amber);
+}
+
+.settings__close {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border: 1px solid var(--overlay-line);
+  border-radius: 6px;
+  background: transparent;
+  color: var(--band-ink);
+  font: 20px/1 var(--font-text);
+  cursor: pointer;
+}
+
+.settings__close:hover {
+  background: rgba(255, 255, 255, .1);
+}
+
+.settings__body {
+  overflow-y: auto;
+  padding: 4px 12px 12px;
+}
+
+.settings__section + .settings__section {
+  border-top: 1px solid var(--overlay-line);
+}
+
+.settings__section-title {
+  margin: 10px 0 6px;
+  font: 600 15px/1.2 var(--font-title);
+  letter-spacing: .02em;
+}
+
+.settings__hint {
+  margin: 0 0 10px;
+  color: var(--band-mute);
+}
+
+/* Step button (pause HUD and settings panel). */
+.step-button,
+.pause-hud__resume {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 36px;
+  padding: 6px 14px;
+  border: 1px solid var(--amber);
+  border-radius: 8px;
+  background: var(--amber);
+  color: #1d1505;
+  font: 600 15px/1 var(--font-text);
+  cursor: pointer;
+}
+
+.step-button kbd {
+  padding: 1px 5px;
+  border-radius: 4px;
+  background: rgba(0, 0, 0, .15);
+  font: inherit;
+}
+
+.step-button:hover:not(:disabled) {
+  filter: brightness(1.08);
+}
+
+.step-button:disabled {
+  opacity: .45;
+  cursor: not-allowed;
+}
+
+.pause-hud__resume {
+  background: transparent;
+  color: var(--band-ink);
+  border-color: var(--overlay-line);
+}
+
+.pause-hud__resume:hover {
+  background: rgba(255, 255, 255, .1);
+}
+
+/* Paused HUD: top right, next to the gear. */
+.pause-hud {
+  position: absolute;
+  top: max(12px, env(safe-area-inset-top));
+  right: calc(max(12px, env(safe-area-inset-right)) + 52px);
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 6px 6px 6px 12px;
+  border: 1px solid var(--overlay-line);
+  border-radius: 10px;
+  background: var(--overlay);
+  color: var(--band-ink);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  box-shadow: 0 6px 20px rgba(0, 0, 0, .25);
+  white-space: nowrap;
+}
+
+.pause-hud[hidden] {
+  display: none;
+}
+
+.pause-hud__badge {
+  font: 600 18px/1 var(--font-title);
+  letter-spacing: .04em;
+  color: var(--amber);
+}
+
+.pause-hud__badge::before {
+  content: '❚❚';
+  margin-right: 8px;
+  font-size: 13px;
+  letter-spacing: -.1em;
+  vertical-align: 2px;
+}
+
+.pause-hud__progress {
+  color: var(--band-mute);
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+
+.pause-hud__actions {
+  display: flex;
+  gap: 6px;
+}
+
+/* Narrow screens: the narrator takes the top, so the HUD becomes a bottom bar. */
+@media (max-width: 900px) {
+  .pause-hud {
+    top: auto;
+    right: max(12px, env(safe-area-inset-right));
+    bottom: max(12px, env(safe-area-inset-bottom));
+    left: max(12px, env(safe-area-inset-left));
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 8px 12px;
+    padding: 8px;
+  }
+}
+
+/* Leave room for the gear beside the narrator on phones. */
+@media (max-width: 420px) {
+  .narrator {
+    width: calc(100vw - 24px - 52px);
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

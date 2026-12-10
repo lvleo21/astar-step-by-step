@@ -142,4 +142,31 @@ export class Pathfinder {
       goal,
     };
   }
+
+  /**
+   * Optimal route cost from `source` to every cell (plain Dijkstra, no trace).
+   * Used to reason about the whole map at once, e.g. where the flag can respawn.
+   * @param {import('./Grid.js').Grid} grid
+   * @param {number} source
+   * @param {{diagonal?: boolean}} [options]
+   * @returns {Float64Array} cost per cell (Infinity when unreachable)
+   */
+  static distancesFrom(grid, source, { diagonal = false } = {}) {
+    const dist = new Float64Array(grid.size).fill(Infinity);
+    const open = new PriorityQueue();
+    let seq = 0;
+    dist[source] = 0;
+    open.push({ cell: source, priority: 0, h: 0, seq: seq++ });
+    while (open.size > 0) {
+      const { cell, priority } = open.pop();
+      if (priority !== dist[cell]) continue;
+      for (const { index: next, cost } of grid.neighbors(cell, { diagonal })) {
+        const candidate = dist[cell] + cost;
+        if (candidate >= dist[next] - 1e-9) continue;
+        dist[next] = candidate;
+        open.push({ cell: next, priority: candidate, h: 0, seq: seq++ });
+      }
+    }
+    return dist;
+  }
 }

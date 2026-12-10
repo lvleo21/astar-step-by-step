@@ -8,7 +8,11 @@ export class Random {
   constructor(seed = 1) {
     const s = Math.floor(Math.abs(seed)) % 2147483647;
     this.#state = s === 0 ? 1 : s;
+    // The first outputs of small seeds are tiny (16807 * seed / 2^31): skip them.
+    for (let i = 0; i < Random.WARM_UP; i++) this.next();
   }
+
+  static WARM_UP = 3;
 
   /** @returns {number} float in [0, 1) */
   next() {

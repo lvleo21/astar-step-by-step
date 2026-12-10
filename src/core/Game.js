@@ -1,8 +1,10 @@
 import { EventEmitter } from './EventEmitter.js';
+import { FlagSpawner } from './FlagSpawner.js';
 import { MapCatalog } from './maps/MapCatalog.js';
 import { Narrator } from './Narrator.js';
 import { Pathfinder } from './Pathfinder.js';
 import { PlayerMotion } from './PlayerMotion.js';
+import { Random } from './Random.js';
 import { SearchWave } from './SearchWave.js';
 import { SEARCH_SETTING_KEYS, Settings } from './Settings.js';
 import { TerrainCatalog } from './Terrain.js';
@@ -18,6 +20,8 @@ import { TerrainCatalog } from './Terrain.js';
  * - enteredTerrain ({cell, terrain, key, cost}) on arriving at a cell whose terrain differs from the previous one
  * - routeChanged ({route, previous, reason})
  * - noPath ({reason})
+ * - flagCaptured ({cell, count, next, route}): emitted after the flag moved to
+ *   `next` and the route to it was recomputed (that routeChanged has reason 'flagCaptured')
  * - mapLoaded ({map})
  * - settingsChanged ({key, value})
  */
@@ -32,6 +36,10 @@ export class Game extends EventEmitter {
   #time = 0;
   #wave;
   #narrator;
+  /** Runtime randomness (flag spawns), seeded from the same seed as the presets. */
+  #random;
+  #flagSpawner;
+  #flagsCaptured = 0;
 
   /**
    * @param {object} options
@@ -49,6 +57,8 @@ export class Game extends EventEmitter {
   constructor({ cols = 29, rows = 17, seed = 1, map = 'u', grid, start, goal, settings = {}, baseStepMs = 130, waveDurationMs = SearchWave.DEFAULT_DURATION_MS } = {}) {
     super();
     this.#seed = seed;
+    this.#random = new Random(seed);
+    this.#flagSpawner = new FlagSpawner(this.#random);
     this.#settings = new Settings(settings);
     this.#motion = new PlayerMotion(0, { baseStepMs });
     this.#wave = new SearchWave({ durationMs: waveDurationMs });
@@ -84,7 +94,8 @@ export class Game extends EventEmitter {
       if (event.type === 'moved') {
         this.emit('moved', { from: event.from, to: event.to });
         this.#emitTerrainChange(event.from, event.to);
-        this.#recomputeRoute('moved');
+        if (event.to === this.#flag) this.#captureFlag();
+        else this.#recomputeRoute('moved');
       } else if (event.type === 'bumped') {
         this.emit('bumped', { cell: event.cell, direction: event.direction });
       }
@@ -131,6 +142,7 @@ export class Game extends EventEmitter {
         moving: this.#motion.moving,
       },
       flag: this.#flag,
+      flagsCaptured: this.#flagsCaptured,
       route: { found: search.found, path: search.path, cost: search.cost },
       search,
       settings: this.#settings.toJSON(),
@@ -184,6 +196,21 @@ export class Game extends EventEmitter {
       });
     }
     if (!search.found) this.emit('noPath', { reason });
+  }
+
+  /** The explorer reached the flag: count it, respawn the flag far away and route to it. */
+  #captureFlag() {
+    const cell = this.#flag;
+    this.#flagsCaptured++;
+    this.#flag = this.#flagSpawner.pick(this.#grid, cell, { diagonal: this.#settings.get('diagonal') });
+    this.#recomputeRoute('flagCaptured');
+    const search = this.#search;
+    this.emit('flagCaptured', {
+      cell,
+      count: this.#flagsCaptured,
+      next: this.#flag,
+      route: { found: search.found, path: search.path, cost: search.cost },
+    });
   }
 
   static #samePath(a, b) {

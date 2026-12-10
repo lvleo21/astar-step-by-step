@@ -6,7 +6,7 @@ import { parseMap, recordEvents } from './helpers.js';
 
 function creativeGame(rows, settings = {}) {
   const { grid, start, goal } = parseMap(rows);
-  return new Game({ grid, start, goal, settings: { creative: true, ...settings } });
+  return new Game({ grid, start, goal, screen: null, settings: { creative: true, ...settings } });
 }
 
 /** Terrain of every cell, as ASCII rows (S/G drawn as grass). */
@@ -184,7 +184,7 @@ describe('Game: creative painting', () => {
   });
 
   it('marks the map dirty after an edit until the next map load', () => {
-    const game = new Game({ cols: 29, rows: 17, settings: { creative: true } });
+    const game = new Game({ cols: 29, rows: 17, screen: null, settings: { creative: true } });
     assert.equal(game.snapshot().mapDirty, false);
     const { flag, player } = game.snapshot();
     const free = [0, 1, 2].find((cell) => cell !== flag && cell !== player.cell);
@@ -205,7 +205,7 @@ describe('Game: creative settings', () => {
   });
 
   it('accepts the paint tools and brush sizes and rejects anything else', () => {
-    const game = new Game({ cols: 10, rows: 8 });
+    const game = new Game({ cols: 10, rows: 8, screen: null });
     for (const tool of ['wall', 'mud', 'sand', 'water', 'road', 'eraser']) game.setSetting('tool', tool);
     assert.equal(game.setSetting('brushSize', 3), true);
     assert.throws(() => game.setSetting('tool', 'grass'), TypeError);

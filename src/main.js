@@ -3,6 +3,7 @@ import { GameSoundCues } from './audio/GameSoundCues.js';
 import { MusicPlayer } from './audio/MusicPlayer.js';
 import { Sfx } from './audio/Sfx.js';
 import { Game } from './core/Game.js';
+import { Screen } from './core/Screen.js';
 import { Settings } from './core/Settings.js';
 import { MapCatalog } from './core/maps/MapCatalog.js';
 import { STRINGS } from './i18n/strings.js';
@@ -62,7 +63,9 @@ function boot() {
   const requestedMap = new URLSearchParams(window.location.search).get('map');
   const map = requestedMap && MapCatalog.has(requestedMap) ? requestedMap : 'u';
   const state = map === requestedMap ? { flagsCaptured: saved?.game?.flagsCaptured } : saved?.game;
-  const game = new Game({ cols, rows, map, seed: 1, settings: savedSettings, state });
+  // Every load starts on the title screen, except with ?map=<id>.
+  const screen = map === requestedMap ? null : Screen.TITLE;
+  const game = new Game({ cols, rows, map, seed: 1, settings: savedSettings, state, screen });
 
   const palette = new Palette();
   const renderer = new CanvasRenderer(canvas, palette)

@@ -4,9 +4,10 @@ import { Game } from '../src/core/Game.js';
 import { Screen } from '../src/core/Screen.js';
 import { parseMap, recordEvents } from './helpers.js';
 
+/** A game already playing (no screen), unless `options.screen` says otherwise. */
 function gameFrom(rows, options = {}) {
   const { grid, start, goal } = parseMap(rows);
-  return new Game({ grid, start, goal, ...options });
+  return new Game({ grid, start, goal, screen: null, ...options });
 }
 
 const OPEN_FIELD = [
@@ -16,7 +17,21 @@ const OPEN_FIELD = [
 ];
 
 describe('Game: screens', () => {
-  it('starts without a screen, running', () => {
+  it('starts on the title screen, paused', () => {
+    const { grid, start, goal } = parseMap(OPEN_FIELD);
+    const game = new Game({ grid, start, goal });
+    assert.equal(game.screen, 'title');
+    assert.equal(game.snapshot().screen, 'title');
+    assert.equal(game.paused, true);
+  });
+
+  it('a preset map also starts on the title screen', () => {
+    const game = new Game({ cols: 29, rows: 17, map: 'u' });
+    assert.equal(game.screen, 'title');
+    assert.equal(game.paused, true);
+  });
+
+  it('can start without a screen, running', () => {
     const game = gameFrom(OPEN_FIELD);
     assert.equal(game.screen, null);
     assert.equal(game.snapshot().screen, null);
@@ -241,6 +256,79 @@ describe('Game: step mode from a screen', () => {
 });
 
 describe('Game: start and title screen', () => {
+  it('start from the title screen runs the game', () => {
+    const game = gameFrom(OPEN_FIELD, { screen: Screen.TITLE, waveDurationMs: 1000 });
+    const events = recordEvents(game);
+    assert.equal(game.start(), true);
+    assert.equal(game.screen, null);
+    assert.equal(game.paused, false);
+    assert.deepEqual(events.of('screenChanged'), [{ screen: null, previous: 'title' }]);
+    game.pressDirection('right');
+    game.tick(1000);
+    assert.notEqual(game.snapshot().player.cell, parseMap(OPEN_FIELD).start);
+  });
+
+  for (const screen of [Screen.ABOUT, Screen.GUIDE, Screen.SETTINGS]) {
+    it(`opening ${screen} over the title screen and going back returns to it`, () => {
+      const game = gameFrom(OPEN_FIELD, { screen: Screen.TITLE });
+      const events = recordEvents(game);
+      game.openScreen(screen);
+      assert.equal(game.screen, screen);
+      assert.equal(game.paused, true);
+      game.back();
+      assert.equal(game.screen, 'title');
+      assert.equal(game.paused, true);
+      assert.deepEqual(events.of('screenChanged'), [
+        { screen, previous: 'title' },
+        { screen: 'title', previous: screen },
+      ]);
+      assert.equal(events.of('resumed').length, 0);
+    });
+  }
+
+  it('start from a screen opened over the title screen runs the game', () => {
+    const game = gameFrom(OPEN_FIELD, { screen: Screen.TITLE });
+    game.openScreen(Screen.SETTINGS);
+    game.start();
+    assert.equal(game.screen, null);
+    assert.equal(game.paused, false);
+  });
+
+  it('settings changed from the title screen stay after starting', () => {
+    const game = gameFrom(OPEN_FIELD, { screen: Screen.TITLE });
+    game.openScreen(Screen.SETTINGS);
+    assert.equal(game.setSetting('strategy', 'dijkstra'), true);
+    game.back();
+    game.start();
+    assert.equal(game.getSetting('strategy'), 'dijkstra');
+  });
+
+  it('the title screen ignores play commands', () => {
+    const game = gameFrom(OPEN_FIELD, { screen: Screen.TITLE, settings: { creative: true } });
+    const before = game.snapshot();
+    game.pressDirection('right');
+    game.tick(1000);
+    assert.equal(game.snapshot().player.cell, before.player.cell);
+    assert.equal(game.beginStroke('wall', 2), false);
+  });
+
+  it('going to the title screen from the menu, then starting, carries on with the same game', () => {
+    const game = gameFrom(OPEN_FIELD);
+    game.pressDirection('right');
+    game.tick(1000);
+    game.releaseDirection('right');
+    game.tick(1000);
+    const before = game.snapshot();
+    game.openScreen(Screen.MENU);
+    game.goToTitle();
+    game.start();
+    const after = game.snapshot();
+    assert.equal(after.paused, false);
+    assert.equal(after.player.cell, before.player.cell);
+    assert.equal(after.flag, before.flag);
+    assert.equal(after.flagsCaptured, before.flagsCaptured);
+  });
+
   it('going to the title screen leaves only it, without touching the game', () => {
     const game = gameFrom(OPEN_FIELD);
     game.pressDirection('right');

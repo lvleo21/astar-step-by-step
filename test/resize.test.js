@@ -53,7 +53,7 @@ describe('Game: resize', () => {
   });
 
   it('throws away the drawing and the undo history', () => {
-    const game = new Game({ cols: 29, rows: 17, map: 'empty', settings: { creative: true } });
+    const game = new Game({ cols: 29, rows: 17, map: 'empty', screen: null, settings: { creative: true } });
     paintSomething(game);
     assert.equal(game.snapshot().canUndo, true);
     game.resize(30, 18);
@@ -94,7 +94,7 @@ describe('Game: resize', () => {
 
 describe('Game: dirty map flag', () => {
   it('is false on a fresh map, true after painting and false again after a resize', () => {
-    const game = new Game({ cols: 29, rows: 17, map: 'u', settings: { creative: true } });
+    const game = new Game({ cols: 29, rows: 17, map: 'u', screen: null, settings: { creative: true } });
     assert.equal(game.snapshot().mapDirty, false);
     paintSomething(game);
     assert.equal(game.snapshot().mapDirty, true);
@@ -103,7 +103,7 @@ describe('Game: dirty map flag', () => {
   });
 
   it('is true after moving the flag and false after a resize', () => {
-    const game = new Game({ cols: 29, rows: 17, map: 'empty', settings: { creative: true } });
+    const game = new Game({ cols: 29, rows: 17, map: 'empty', screen: null, settings: { creative: true } });
     const { flag, cols } = game.snapshot();
     assert.equal(game.moveFlag(flag - cols), true);
     assert.equal(game.snapshot().mapDirty, true);

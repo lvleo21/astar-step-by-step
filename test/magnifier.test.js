@@ -5,7 +5,7 @@ import { parseMap, recordEvents } from './helpers.js';
 
 function game(rows, settings = {}) {
   const { grid, start, goal } = parseMap(rows);
-  return new Game({ grid, start, goal, settings: { creative: true, tool: 'magnifier', ...settings } });
+  return new Game({ grid, start, goal, screen: null, settings: { creative: true, tool: 'magnifier', ...settings } });
 }
 
 describe('Game: magnifier', () => {

@@ -61,6 +61,7 @@ import { Tool } from './Tool.js';
  * tool, undo / redo, stepping). Emptying the stack brings back the pause
  * state from before the first screen opened (running, or a light pause);
  * start() always runs and enterStepMode() always leaves a light pause.
+ * A new Game starts on the title screen (see the `screen` option).
  * - screenChanged ({screen, previous}): the top screen (null when none) and the one before
  */
 export class Game extends EventEmitter {
@@ -114,9 +115,10 @@ export class Game extends EventEmitter {
    *   its map replaces the preset when it is valid and sized cols × rows, and its captured flags
    *   count is kept either way. Invalid data is ignored. The restored map starts with an empty
    *   undo history, like a loaded preset.
-   * @param {string|null} [options.screen] screen open from the start (paused, no events), or null to start running
+   * @param {string|null} [options.screen] screen open from the start (paused, no events): the
+   *   title screen unless told otherwise; null starts running (e.g. ?map=<id> skips the title screen)
    */
-  constructor({ cols = 29, rows = 17, seed = 1, map = 'u', grid, start, goal, settings = {}, baseStepMs = 130, waveDurationMs = SearchWave.DEFAULT_DURATION_MS, state, screen = null } = {}) {
+  constructor({ cols = 29, rows = 17, seed = 1, map = 'u', grid, start, goal, settings = {}, baseStepMs = 130, waveDurationMs = SearchWave.DEFAULT_DURATION_MS, state, screen = Screen.TITLE } = {}) {
     super();
     if (screen !== null && !isScreen(screen)) throw new RangeError(`Unknown screen: ${screen}`);
     this.#seed = seed;

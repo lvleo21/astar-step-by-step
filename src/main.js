@@ -1,11 +1,14 @@
 import { Game } from './core/Game.js';
+import { MapCatalog } from './core/maps/MapCatalog.js';
 import { STRINGS } from './i18n/strings.js';
 import { CanvasRenderer } from './ui/CanvasRenderer.js';
+import { ExplorerJolt } from './ui/ExplorerJolt.js';
 import { GameLoop } from './ui/GameLoop.js';
 import { GridLayout } from './ui/GridLayout.js';
 import { KeyboardInput } from './ui/KeyboardInput.js';
 import { Palette } from './ui/Palette.js';
 import { ActorsLayer } from './ui/layers/ActorsLayer.js';
+import { ParticleLayer } from './ui/layers/ParticleLayer.js';
 import { RouteLayer } from './ui/layers/RouteLayer.js';
 import { TerrainLayer } from './ui/layers/TerrainLayer.js';
 
@@ -19,13 +22,17 @@ function boot() {
   canvas.setAttribute('aria-label', STRINGS.canvasLabel);
 
   const { cols, rows } = GridLayout.fit(window.innerWidth, window.innerHeight);
-  const game = new Game({ cols, rows, map: 'u', seed: 1 });
+  // Initial map from ?map=<id> (until there is a map picker), else the U wall.
+  const requestedMap = new URLSearchParams(window.location.search).get('map');
+  const map = requestedMap && MapCatalog.has(requestedMap) ? requestedMap : 'u';
+  const game = new Game({ cols, rows, map, seed: 1 });
 
   const palette = new Palette();
   const renderer = new CanvasRenderer(canvas, palette)
     .addLayer(new TerrainLayer())
     .addLayer(new RouteLayer({ explorerPosition: ActorsLayer.explorerPosition }))
-    .addLayer(new ActorsLayer());
+    .addLayer(new ActorsLayer({ jolt: new ExplorerJolt(game) }))
+    .addLayer(new ParticleLayer(game));
 
   const keyboard = new KeyboardInput(game).attach();
 

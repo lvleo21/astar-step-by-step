@@ -4,6 +4,13 @@
  * smooth while the core stays tile-based.
  */
 export class ActorsLayer {
+  #jolt;
+
+  /** @param {{jolt?: {offset: (view: any) => {x: number, y: number}}}} [options] extra explorer offset (wall bump) */
+  constructor({ jolt = null } = {}) {
+    this.#jolt = jolt;
+  }
+
   /** Smoothstep easing for the walk between two cells. */
   static ease(t) {
     return t * t * (3 - 2 * t);
@@ -21,7 +28,13 @@ export class ActorsLayer {
 
   draw(view, snapshot) {
     this.#drawFlag(view, view.center(snapshot.flag));
-    this.#drawExplorer(view, ActorsLayer.explorerPosition(view, snapshot), snapshot);
+    const position = ActorsLayer.explorerPosition(view, snapshot);
+    if (this.#jolt) {
+      const offset = this.#jolt.offset(view);
+      position.x += offset.x;
+      position.y += offset.y;
+    }
+    this.#drawExplorer(view, position, snapshot);
   }
 
   #drawFlag(view, { x, y }) {

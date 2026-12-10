@@ -6,7 +6,7 @@ import { Terrain, TerrainCatalog } from './Terrain.js';
 /**
  * @typedef {object} NarratorMessage
  * @property {number} id increases every time the text changes (adapters re-render on change)
- * @property {string} kind what produced it: 'intro' | 'terrain' | 'route' | 'noPath' | 'flagCaptured' | 'compare' | 'magnifier'
+ * @property {string} kind what produced it: 'intro' | 'terrain' | 'route' | 'noPath' | 'flagCaptured' | 'compare' | 'magnifier' | 'map'
  *   (search settings changes are narrated as 'route': they explain why the route was recomputed)
  * @property {string} text PT-BR message
  */
@@ -43,6 +43,11 @@ export class Narrator {
       if (message) this.#say(message.kind, message.text);
     });
     source.on('cellInspected', (payload) => this.#onCellInspected(payload));
+    // The first map load happens while the game is built: the intro speaks then.
+    let loads = 0;
+    source.on('mapLoaded', ({ map }) => {
+      if (loads++ > 0) this.#onMapLoaded(map);
+    });
   }
 
   /** @returns {NarratorMessage} */
@@ -53,6 +58,14 @@ export class Narrator {
   /** @returns {NarratorMessage} */
   toJSON() {
     return { ...this.#message };
+  }
+
+  #onMapLoaded(map) {
+    this.#lastTerrainKey = null;
+    this.#terrainCell = -1;
+    const lesson = map ? STRINGS.narrator.mapLessons[map] : null;
+    if (!lesson) return;
+    this.#say('map', STRINGS.narrator.mapLoaded({ name: STRINGS.maps[map] ?? map, lesson }));
   }
 
   #say(kind, text) {

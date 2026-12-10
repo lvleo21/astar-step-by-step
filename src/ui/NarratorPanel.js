@@ -51,7 +51,17 @@ export class NarratorPanel {
     this.#body.append(this.#message, counters);
     this.#root.append(header, this.#body);
     container.append(this.#root);
-    this.setCollapsed(false);
+    // Small screens start with the panel collapsed so it does not cover the field.
+    this.setCollapsed(window.matchMedia(NarratorPanel.NARROW_QUERY).matches);
+  }
+
+  /** Screens where the panel starts collapsed. */
+  static NARROW_QUERY = '(max-width: 600px)';
+
+  /** Touch screens get an intro that mentions the on-screen D-pad instead of the keyboard. */
+  static #textFor(narrator) {
+    if (narrator.kind === 'intro' && window.matchMedia('(pointer: coarse)').matches) return STRINGS.narrator.introTouch;
+    return narrator.text;
   }
 
   /** Container for extra sections shown below the counters. */
@@ -79,7 +89,7 @@ export class NarratorPanel {
     const { narrator, counters } = snapshot;
     if (narrator.id !== this.#lastId) {
       this.#lastId = narrator.id;
-      this.#message.textContent = narrator.text;
+      this.#message.textContent = NarratorPanel.#textFor(narrator);
     }
     const key = `${counters.open}|${counters.visited}|${counters.cost}`;
     if (key !== this.#lastCounters) {

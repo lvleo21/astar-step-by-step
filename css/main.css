@@ -1928,3 +1928,11 @@ body {
     height: 100%;
   }
 }
+
+/* Narrow screens: the pause menu's four game buttons in a 2×2 grid, Continuar first. */
+@media (max-width: 600px) {
+  .pause-menu .screen-card__actions:has(> :first-child:not([hidden])) {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}

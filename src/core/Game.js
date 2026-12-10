@@ -2,12 +2,13 @@ import { EventEmitter } from './EventEmitter.js';
 import { FlagSpawner } from './FlagSpawner.js';
 import { MapCatalog } from './maps/MapCatalog.js';
 import { Narrator } from './Narrator.js';
+import { PaintStroke } from './PaintStroke.js';
 import { Pathfinder } from './Pathfinder.js';
 import { PlayerMotion } from './PlayerMotion.js';
 import { Random } from './Random.js';
 import { SearchWave } from './SearchWave.js';
 import { SEARCH_SETTING_KEYS, Settings } from './Settings.js';
-import { TerrainCatalog } from './Terrain.js';
+import { Terrain, TerrainCatalog } from './Terrain.js';
 
 /**
  * Headless game core: the main seam. It owns the map, the explorer, the flag
@@ -33,6 +34,8 @@ import { TerrainCatalog } from './Terrain.js';
  * more examined cell of the current trace (starting over when the wave had
  * finished). Resuming leaves step mode and the wave keeps animating from the
  * stepped position; a recompute while paused restarts the (frozen) wave.
+ * - painted ({cells, terrain}) once per paint call, with the cells whose terrain changed
+ * - mapCleared ({cells}) with the cells turned back to grass
  */
 export class Game extends EventEmitter {
   #grid;
@@ -52,6 +55,10 @@ export class Game extends EventEmitter {
   #paused = false;
   /** Trace index revealed by the last stepSearch(), -1 outside step mode. */
   #stepIndex = -1;
+  /** @type {PaintStroke|null} brush stroke in progress (press → release) */
+  #stroke = null;
+  /** Whether the player edited the map since the last map load. */
+  #mapDirty = false;
 
   /**
    * @param {object} options
@@ -127,6 +134,7 @@ export class Game extends EventEmitter {
     if (!changed) return false;
     this.emit('settingsChanged', { key, value });
     if (SEARCH_SETTING_KEYS.includes(key)) this.#recomputeRoute('settings');
+    if (key === 'creative' && !value) this.endStroke();
     return true;
   }
 
@@ -191,6 +199,65 @@ export class Game extends EventEmitter {
     return payload;
   }
 
+  // ------------------------------------------------------- creative painting
+
+  /**
+   * Start a brush stroke at `cell` and paint its first footprint, with the
+   * current brush size. The first cell decides the terrain for the whole
+   * stroke. Ignored outside creative mode.
+   * @param {string} tool a PaintTool id (usually the `tool` setting)
+   * @param {number} cell
+   * @returns {boolean} whether a stroke started
+   */
+  beginStroke(tool, cell) {
+    this.endStroke();
+    if (!this.#settings.get('creative') || !this.#inGrid(cell)) return false;
+    this.#stroke = new PaintStroke(this.#grid, tool, cell, this.#settings.get('brushSize'));
+    this.paintStroke(cell);
+    return true;
+  }
+
+  /**
+   * Continue the stroke over one cell or a list of cells. The explorer's and
+   * the flag's cells are never painted. The route is recomputed once per call.
+   * @param {number|number[]} cells brush centres
+   * @returns {number[]} cells whose terrain changed
+   */
+  paintStroke(cells) {
+    if (!this.#stroke) return [];
+    const centres = (Array.isArray(cells) ? cells : [cells]).filter((cell) => this.#inGrid(cell));
+    const changed = this.#stroke.paint(centres, (cell) => this.#isOccupied(cell));
+    if (changed.length) this.#mapEdited('painted', { cells: changed, terrain: this.#stroke.terrain }, 'paint');
+    return changed;
+  }
+
+  /**
+   * Finish the stroke in progress.
+   * @returns {{tool: string, terrain: number, before: Map<number, number>}|null}
+   *   the finished stroke (terrain of each touched cell before it), or null
+   */
+  endStroke() {
+    const stroke = this.#stroke;
+    this.#stroke = null;
+    return stroke ? { tool: stroke.tool, terrain: stroke.terrain, before: stroke.before } : null;
+  }
+
+  /**
+   * Turn every cell back to grass.
+   * @returns {number[]} cells that changed
+   */
+  clearMap() {
+    this.endStroke();
+    const changed = [];
+    for (let cell = 0; cell < this.#grid.size; cell++) {
+      if (this.#grid.get(cell) === Terrain.GRASS) continue;
+      this.#grid.set(cell, Terrain.GRASS);
+      changed.push(cell);
+    }
+    if (changed.length) this.#mapEdited('mapCleared', { cells: changed }, 'clear');
+    return changed;
+  }
+
   // ----------------------------------------------------------------- queries
 
   /**
@@ -232,6 +299,8 @@ export class Game extends EventEmitter {
         this.#stepIndex < 0
           ? null
           : { index: this.#stepIndex, total: search.trace.length, cell: search.trace[this.#stepIndex].cell, step: search.trace[this.#stepIndex] },
+      // True once the player edited the map since the last map load.
+      mapDirty: this.#mapDirty,
     };
   }
 
@@ -245,8 +314,25 @@ export class Game extends EventEmitter {
     this.#motion.releaseAll();
     this.#motion.teleport(start);
     this.#search = null;
+    this.#stroke = null;
+    this.#mapDirty = false;
     this.#recomputeRoute('map');
     this.emit('mapLoaded', { map: mapId });
+  }
+
+  #inGrid(cell) {
+    return Number.isInteger(cell) && cell >= 0 && cell < this.#grid.size;
+  }
+
+  /** Cells the brush may not paint: under the explorer (or where it is heading) and the flag. */
+  #isOccupied(cell) {
+    return cell === this.#motion.cell || cell === this.#motion.target || cell === this.#flag;
+  }
+
+  #mapEdited(event, payload, reason) {
+    this.#mapDirty = true;
+    this.emit(event, payload);
+    this.#recomputeRoute(reason);
   }
 
   /** Emit enteredTerrain when the explorer arrives on a different terrain. */

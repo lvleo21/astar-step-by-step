@@ -70,6 +70,27 @@ export const STRINGS = Object.freeze({
     goal: ' É a bandeira: a busca termina aqui e a rota fica pronta.',
     exhausted: ' A fila esvaziou: não existe caminho até a bandeira.',
   }),
+  /** "Jogo" section of the settings panel. */
+  gameSection: Object.freeze({
+    title: 'Jogo',
+    creative: 'Modo criativo',
+    creativeHint: 'Mostra a barra de ferramentas para pintar terrenos no mapa (tecla C).',
+  }),
+  /** Creative mode hotbar (C shows and hides it). */
+  creative: Object.freeze({
+    hotbar: 'Ferramentas do modo criativo',
+    tools: Object.freeze({
+      wall: 'Parede',
+      mud: 'Lama',
+      sand: 'Areia',
+      water: 'Água',
+      road: 'Estrada',
+      eraser: 'Borracha',
+    }),
+    brush: ({ size }) => `Pincel ${size}×${size}`,
+    clear: 'Limpar mapa',
+    shortcut: ({ key }) => `atalho: ${key}`,
+  }),
   /**
    * Narrator panel and messages. Message templates take already formatted
    * values (numbers with a decimal comma, terrain names in PT-BR).

@@ -4,15 +4,19 @@ import { STRINGS } from './i18n/strings.js';
 import { CanvasRenderer } from './ui/CanvasRenderer.js';
 import { ExplorerJolt } from './ui/ExplorerJolt.js';
 import { GameLoop } from './ui/GameLoop.js';
+import { GameSection } from './ui/GameSection.js';
 import { GridLayout } from './ui/GridLayout.js';
+import { Hotbar } from './ui/Hotbar.js';
 import { KeyboardInput } from './ui/KeyboardInput.js';
 import { NarratorPanel } from './ui/NarratorPanel.js';
 import { Palette } from './ui/Palette.js';
 import { PauseController } from './ui/PauseController.js';
 import { PauseHud } from './ui/PauseHud.js';
+import { PointerPainter } from './ui/PointerPainter.js';
 import { SettingsPanel } from './ui/SettingsPanel.js';
 import { StepButton } from './ui/StepButton.js';
 import { ActorsLayer } from './ui/layers/ActorsLayer.js';
+import { BrushPreviewLayer } from './ui/layers/BrushPreviewLayer.js';
 import { CelebrationLayer } from './ui/layers/CelebrationLayer.js';
 import { ParticleLayer } from './ui/layers/ParticleLayer.js';
 import { RouteLayer } from './ui/layers/RouteLayer.js';
@@ -44,8 +48,12 @@ function boot() {
     .addLayer(new ActorsLayer({ jolt: new ExplorerJolt(game) }))
     .addLayer(new ParticleLayer(game))
     .addLayer(new CelebrationLayer(game));
+  const painter = new PointerPainter(game, renderer, canvas).attach();
+  renderer.addLayer(new BrushPreviewLayer({ hoverCell: () => painter.hoverCell }));
 
   const keyboard = new KeyboardInput(game).attach();
+  keyboard.bind('KeyC', () => game.setSetting('creative', !game.getSetting('creative')));
+  const hotbar = new Hotbar(document.getElementById('app'), game).bindKeys(keyboard);
 
   const retheme = () => palette.refresh();
   window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', retheme);
@@ -63,6 +71,7 @@ function boot() {
   const panelStep = new StepButton(game, stepSection);
   const pauseHud = new PauseHud(game, app);
   new PauseController(game, settings, keyboard).attach();
+  const gameSection = new GameSection(game, settings);
 
   const loop = new GameLoop(game, renderer);
   loop.onFrame((snapshot) => narrator.update(snapshot));
@@ -70,10 +79,13 @@ function boot() {
     pauseHud.update(snapshot);
     panelStep.update(snapshot);
   });
+  loop.onFrame((snapshot) => hotbar.update(snapshot));
+  loop.onFrame((snapshot) => gameSection.update(snapshot));
+  loop.onFrame((snapshot) => painter.update(snapshot));
   loop.start();
 
   // Handy for manual checks in the devtools console.
-  window.astar = { game, renderer, keyboard, loop, narrator, settings };
+  window.astar = { game, renderer, keyboard, loop, narrator, settings, hotbar, painter, gameSection };
 }
 
 boot();

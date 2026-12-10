@@ -3,6 +3,7 @@ import { MapCatalog } from './maps/MapCatalog.js';
 import { Pathfinder } from './Pathfinder.js';
 import { PlayerMotion } from './PlayerMotion.js';
 import { SEARCH_SETTING_KEYS, Settings } from './Settings.js';
+import { TerrainCatalog } from './Terrain.js';
 
 /**
  * Headless game core: the main seam. It owns the map, the explorer, the flag
@@ -12,6 +13,7 @@ import { SEARCH_SETTING_KEYS, Settings } from './Settings.js';
  * Domain events (payloads in parentheses):
  * - moved ({from, to})
  * - bumped ({cell, direction})
+ * - enteredTerrain ({cell, terrain, key, cost}) on arriving at a cell whose terrain differs from the previous one
  * - routeChanged ({route, previous, reason})
  * - noPath ({reason})
  * - mapLoaded ({map})
@@ -72,6 +74,7 @@ export class Game extends EventEmitter {
     for (const event of events) {
       if (event.type === 'moved') {
         this.emit('moved', { from: event.from, to: event.to });
+        this.#emitTerrainChange(event.from, event.to);
         this.#recomputeRoute('moved');
       } else if (event.type === 'bumped') {
         this.emit('bumped', { cell: event.cell, direction: event.direction });
@@ -137,6 +140,14 @@ export class Game extends EventEmitter {
     this.#search = null;
     this.#recomputeRoute('map');
     this.emit('mapLoaded', { map: mapId });
+  }
+
+  /** Emit enteredTerrain when the explorer arrives on a different terrain. */
+  #emitTerrainChange(from, to) {
+    const terrain = this.#grid.get(to);
+    if (terrain === this.#grid.get(from)) return;
+    const { key, cost } = TerrainCatalog.info(terrain);
+    this.emit('enteredTerrain', { cell: to, terrain, key, cost });
   }
 
   #recomputeRoute(reason) {

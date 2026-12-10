@@ -23,6 +23,53 @@ export const STRINGS = Object.freeze({
     dijkstra: 'Dijkstra',
     greedy: 'Gulosa',
   }),
+  /** Gear button and settings drawer (other tickets add their own sections). */
+  settings: Object.freeze({
+    title: 'Configurações',
+    open: 'Abrir configurações (pausa o jogo)',
+    close: 'Fechar configurações',
+  }),
+  /**
+   * Pause and step-by-step mode: HUD, panel section, canvas label and the
+   * narration of each step. Templates take already formatted values.
+   */
+  stepMode: Object.freeze({
+    badge: 'Pausado',
+    step: 'Passo',
+    stepLabel: 'Avançar a busca uma casa (tecla →)',
+    resume: 'Continuar',
+    resumeLabel: 'Continuar o jogo (Esc ou P)',
+    sectionTitle: 'Passo a passo',
+    sectionHint:
+      'Com o jogo pausado, cada Passo examina uma casa da busca, como no artigo. ' +
+      'Atalhos: → avança um passo; Esc ou P pausa e continua.',
+    progress: ({ index, total }) => `passo ${index} de ${total}`,
+    hLabel: ({ h }) => `h = ${h}`,
+    paused:
+      'Jogo pausado: o explorador e a onda congelaram. Aperte Passo (ou a tecla →) para ver a busca examinar uma casa por vez; ' +
+      'Esc ou P continua o jogo.',
+    resumed: 'Jogo retomado: a onda segue de onde parou.',
+    stepHeader: ({ index, total, x, y }) => `Passo ${index} de ${total}: a busca examinou a casa (${x}, ${y})`,
+    reasonStart: ', onde está o explorador: toda busca começa por ela.',
+    reasons: Object.freeze({
+      astar: ', porque ela tinha o menor f = g + h da fila.',
+      dijkstra: ', porque ela tinha o menor g (custo até aqui) da fila; o Dijkstra ignora o palpite h.',
+      greedy: ', porque ela tinha o menor h (palpite até a bandeira) da fila; a gulosa ignora o g.',
+    }),
+    sum: ({ g, h, f }) => ` g + h = f: ${g} + ${h} = ${f}.`,
+    added: ({ count }) =>
+      count === 0
+        ? ' Nenhum vizinho novo entrou na fila.'
+        : count === 1
+          ? ' 1 vizinho novo entrou na fila.'
+          : ` ${count} vizinhos novos entraram na fila.`,
+    updated: ({ count }) =>
+      count === 1
+        ? ' 1 vizinho que já estava na fila ganhou um g menor.'
+        : ` ${count} vizinhos que já estavam na fila ganharam um g menor.`,
+    goal: ' É a bandeira: a busca termina aqui e a rota fica pronta.',
+    exhausted: ' A fila esvaziou: não existe caminho até a bandeira.',
+  }),
   /**
    * Narrator panel and messages. Message templates take already formatted
    * values (numbers with a decimal comma, terrain names in PT-BR).

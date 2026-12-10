@@ -24,6 +24,15 @@ import { TerrainCatalog } from './Terrain.js';
  *   `next` and the route to it was recomputed (that routeChanged has reason 'flagCaptured')
  * - mapLoaded ({map})
  * - settingsChanged ({key, value})
+ * - paused ({})
+ * - resumed ({})
+ * - searchStepped ({index, total, step, x, y, strategy, isGoal, isLast, found})
+ *
+ * Pause and step mode: while paused, tick() freezes the explorer and the
+ * wave, and direction presses are ignored. stepSearch() then reveals one
+ * more examined cell of the current trace (starting over when the wave had
+ * finished). Resuming leaves step mode and the wave keeps animating from the
+ * stepped position; a recompute while paused restarts the (frozen) wave.
  */
 export class Game extends EventEmitter {
   #grid;
@@ -40,6 +49,9 @@ export class Game extends EventEmitter {
   #random;
   #flagSpawner;
   #flagsCaptured = 0;
+  #paused = false;
+  /** Trace index revealed by the last stepSearch(), -1 outside step mode. */
+  #stepIndex = -1;
 
   /**
    * @param {object} options
@@ -71,6 +83,7 @@ export class Game extends EventEmitter {
 
   /** @param {'up'|'down'|'left'|'right'} direction */
   pressDirection(direction) {
+    if (this.#paused) return;
     this.#motion.press(direction);
   }
 
@@ -85,7 +98,7 @@ export class Game extends EventEmitter {
 
   /** Advance the simulation by `dt` milliseconds. */
   tick(dt) {
-    if (!(dt > 0)) return;
+    if (!(dt > 0) || this.#paused) return;
     this.#time += dt;
     // Advance the wave before moving: a recompute in this tick restarts it at step 0.
     this.#wave.advance(dt);
@@ -121,6 +134,63 @@ export class Game extends EventEmitter {
     return this.#settings.get(key);
   }
 
+  /** Freeze the explorer and the wave. @returns {boolean} whether it changed */
+  pause() {
+    if (this.#paused) return false;
+    this.#paused = true;
+    // Keys held now would make the explorer walk on its own after resuming.
+    this.#motion.releaseAll();
+    this.emit('paused', {});
+    return true;
+  }
+
+  /** @returns {boolean} whether it changed */
+  resume() {
+    if (!this.#paused) return false;
+    this.#paused = false;
+    this.#stepIndex = -1;
+    this.emit('resumed', {});
+    return true;
+  }
+
+  /** @returns {boolean} the new paused state */
+  togglePause() {
+    if (this.#paused) this.resume();
+    else this.pause();
+    return this.#paused;
+  }
+
+  get paused() {
+    return this.#paused;
+  }
+
+  /**
+   * Step mode (only while paused): reveal the next examined cell of the
+   * current search trace and emit searchStepped.
+   * @returns {object|null} the searchStepped payload, or null when not paused
+   */
+  stepSearch() {
+    if (!this.#paused) return null;
+    const index = this.#wave.stepForward();
+    if (index < 0) return null;
+    this.#stepIndex = index;
+    const search = this.#search;
+    const step = search.trace[index];
+    const payload = {
+      index,
+      total: search.trace.length,
+      step,
+      x: this.#grid.x(step.cell),
+      y: this.#grid.y(step.cell),
+      strategy: search.strategy,
+      isGoal: step.cell === search.goal,
+      isLast: index === search.trace.length - 1,
+      found: search.found,
+    };
+    this.emit('searchStepped', payload);
+    return payload;
+  }
+
   // ----------------------------------------------------------------- queries
 
   /**
@@ -149,12 +219,19 @@ export class Game extends EventEmitter {
       // How far the animated replay of search.trace has got: steps [0, wave.step) are painted.
       wave: this.#wave.toJSON(),
       // Size of the current search: open list and examined cells at its end, route cost (null without a route).
+      // In step mode, open list and examined cells are those of the current step.
       counters: {
-        open: search.trace.at(-1)?.openSize ?? 0,
-        visited: search.visitedCount,
+        open: (this.#stepIndex < 0 ? search.trace.at(-1) : search.trace[this.#stepIndex])?.openSize ?? 0,
+        visited: this.#stepIndex < 0 ? search.visitedCount : search.trace[this.#stepIndex].closedSize,
         cost: search.found ? search.cost : null,
       },
       narrator: this.#narrator.toJSON(),
+      paused: this.#paused,
+      // Step mode: the trace step revealed by the last stepSearch() (null outside step mode).
+      searchStep:
+        this.#stepIndex < 0
+          ? null
+          : { index: this.#stepIndex, total: search.trace.length, cell: search.trace[this.#stepIndex].cell, step: search.trace[this.#stepIndex] },
     };
   }
 
@@ -185,6 +262,7 @@ export class Game extends EventEmitter {
     const search = Pathfinder.search(this.#grid, this.#motion.cell, this.#flag, this.#settings.searchOptions());
     this.#search = search;
     this.#wave.restart(search.trace.length);
+    this.#stepIndex = -1;
     const route = { found: search.found, path: search.path, cost: search.cost };
     if (!previous || !Game.#samePath(previous.path, search.path) || previous.found !== search.found) {
       this.emit('routeChanged', {

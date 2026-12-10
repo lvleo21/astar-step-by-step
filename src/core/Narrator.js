@@ -31,6 +31,9 @@ export class Narrator {
     source.on('moved', ({ to }) => {
       if (to !== this.#terrainCell) this.#terrainCell = -1;
     });
+    source.on('paused', () => this.#say('pause', STRINGS.stepMode.paused));
+    source.on('resumed', () => this.#say('pause', STRINGS.stepMode.resumed));
+    source.on('searchStepped', (payload) => this.#onSearchStepped(payload));
   }
 
   /** @returns {NarratorMessage} */
@@ -89,5 +92,22 @@ export class Narrator {
     const t = STRINGS.narrator;
     // The flag always respawns on a reachable cell, so there is a route to announce.
     this.#say('flagCaptured', t.flagCaptured({ count }) + t.flagRoute({ cost: NumberFormat.decimal(route.cost) }));
+  }
+
+  /** One examined cell in step mode, explained like the article. */
+  #onSearchStepped({ index, total, step, x, y, strategy, isGoal, isLast, found }) {
+    const t = STRINGS.stepMode;
+    const d = NumberFormat.decimal;
+    let text = t.stepHeader({ index: index + 1, total, x: x + 1, y: y + 1 });
+    text += index === 0 ? t.reasonStart : (t.reasons[strategy] ?? t.reasons.astar);
+    text += t.sum({ g: d(step.g), h: d(step.h), f: d(step.f) });
+    if (isGoal) {
+      text += t.goal;
+    } else {
+      text += t.added({ count: step.added.length });
+      if (step.updated.length) text += t.updated({ count: step.updated.length });
+      if (isLast && !found) text += t.exhausted;
+    }
+    this.#say('step', text);
   }
 }

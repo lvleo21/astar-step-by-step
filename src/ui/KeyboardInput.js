@@ -49,15 +49,16 @@ export class KeyboardInput {
    * `repeat` is true) and the default browser action is prevented.
    * @param {string} code KeyboardEvent.code, e.g. 'KeyP' or 'Escape'
    * @param {(event: KeyboardEvent) => void} handler
-   * @param {{ctrl?: boolean, repeat?: boolean}} [options]
+   * @param {{ctrl?: boolean, shift?: boolean, repeat?: boolean}} [options] a `shift` binding wins over
+   *   the plain one while Shift is held; without one, Shift is ignored
    */
-  bind(code, handler, { ctrl = false, repeat = false } = {}) {
-    this.#shortcuts.set(KeyboardInput.#shortcutId(code, ctrl), { handler, repeat });
+  bind(code, handler, { ctrl = false, shift = false, repeat = false } = {}) {
+    this.#shortcuts.set(KeyboardInput.#shortcutId(code, ctrl, shift), { handler, repeat });
     return this;
   }
 
-  static #shortcutId(code, ctrl) {
-    return `${ctrl ? 'ctrl+' : ''}${code}`;
+  static #shortcutId(code, ctrl, shift = false) {
+    return `${ctrl ? 'ctrl+' : ''}${shift ? 'shift+' : ''}${code}`;
   }
 
   static #isTyping(target) {
@@ -67,7 +68,9 @@ export class KeyboardInput {
   #handleDown(event) {
     if (KeyboardInput.#isTyping(event.target)) return;
     const ctrl = event.ctrlKey || event.metaKey;
-    const shortcut = this.#shortcuts.get(KeyboardInput.#shortcutId(event.code, ctrl));
+    const shortcut =
+      (event.shiftKey && this.#shortcuts.get(KeyboardInput.#shortcutId(event.code, ctrl, true))) ||
+      this.#shortcuts.get(KeyboardInput.#shortcutId(event.code, ctrl));
     if (shortcut) {
       event.preventDefault();
       if (!event.repeat || shortcut.repeat) shortcut.handler(event);

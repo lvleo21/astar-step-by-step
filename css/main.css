@@ -55,6 +55,12 @@
   --brushOutline: rgba(255, 255, 255, .95);
   --brushShadow: rgba(0, 0, 0, .45);
   --eraser: #f28ca6;
+  --magnifierRing: var(--amber);
+  --magnifierShadow: rgba(0, 0, 0, .45);
+  --magnifierLabelBg: rgba(15, 23, 20, .85);
+  --magnifierLens: light-dark(#d9f0ff, #a9d6f5);
+  --flagDropOk: var(--amber);
+  --flagDropBad: var(--coral);
 }
 
 :root[data-theme='light'] { color-scheme: light; }
@@ -651,6 +657,98 @@ body {
 
 .hotbar__swatch--clear::after {
   transform: rotate(-45deg);
+}
+
+/* Magnifier, move flag, undo and redo slots. */
+.hotbar__swatch--magnifier::before {
+  content: '';
+  position: absolute;
+  top: 18%;
+  left: 18%;
+  width: 42%;
+  height: 42%;
+  border: 3px solid var(--band-ink);
+  border-radius: 50%;
+  background: var(--magnifierLens);
+}
+
+.hotbar__swatch--magnifier::after {
+  content: '';
+  position: absolute;
+  top: 64%;
+  left: 58%;
+  width: 30%;
+  height: 4px;
+  border-radius: 2px;
+  background: var(--band-ink);
+  transform: rotate(45deg);
+  transform-origin: left center;
+}
+
+.hotbar__swatch--flag::before {
+  content: '';
+  position: absolute;
+  top: 15%;
+  left: 28%;
+  width: 3px;
+  height: 70%;
+  background: var(--pole);
+}
+
+.hotbar__swatch--flag::after {
+  content: '';
+  position: absolute;
+  top: 15%;
+  left: calc(28% + 3px);
+  border-style: solid;
+  border-width: 6px 0 6px 14px;
+  border-color: transparent transparent transparent var(--flag);
+}
+
+.hotbar__swatch--undo::after,
+.hotbar__swatch--redo::after {
+  content: '↶';
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  color: var(--band-ink);
+  font: 700 20px/1 var(--font-text);
+}
+
+.hotbar__swatch--redo::after {
+  content: '↷';
+}
+
+.hotbar__swatch--undo,
+.hotbar__swatch--redo {
+  background: rgba(255, 255, 255, .12);
+}
+
+.hotbar__slot:disabled {
+  opacity: .4;
+  cursor: default;
+}
+
+.hotbar__slot:disabled:hover {
+  background: rgba(255, 255, 255, .06);
+}
+
+.hotbar__slot[data-slot='flag'] .hotbar__label {
+  white-space: normal;
+  text-align: center;
+}
+
+.field.is-creative.is-tool-flag {
+  cursor: grab;
+}
+
+.field.is-creative.is-dragging-flag {
+  cursor: grabbing;
+}
+
+.field.is-creative.is-tool-magnifier {
+  cursor: zoom-in;
 }
 
 @media (prefers-reduced-motion: reduce) {

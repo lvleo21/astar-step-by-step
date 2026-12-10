@@ -106,6 +106,8 @@ export const STRINGS = Object.freeze({
       'O g é o custo do explorador até aqui; o h, o palpite daqui até a bandeira.',
     examined: ' A busca já examinou esta casa.',
     queued: ' Ela está na fila, esperando a vez de ser examinada.',
+    label: ({ g, h, f }) => `g ${g} + h ${h} = f ${f}`,
+    labelUnreached: ({ h }) => `h = ${h}`,
   }),
   /**
    * Narrator panel and messages. Message templates take already formatted

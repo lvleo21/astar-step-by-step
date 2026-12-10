@@ -46,10 +46,16 @@ export class Hotbar {
    */
   bindKeys(keyboard) {
     for (const slot of this.#slots) {
-      if (!slot.code) continue;
-      keyboard.bind(slot.code, () => {
-        if (this.#game.getSetting('creative')) slot.activate(this.#game);
-      });
+      const combos = [...(slot.code ? [{ code: slot.code }] : []), ...(slot.shortcuts ?? [])];
+      for (const { code, ...options } of combos) {
+        keyboard.bind(
+          code,
+          () => {
+            if (this.#game.getSetting('creative')) slot.activate(this.#game);
+          },
+          options,
+        );
+      }
     }
     return this;
   }
@@ -57,13 +63,19 @@ export class Hotbar {
   /** Refresh from a Game snapshot; touches the DOM only when something changed. */
   update(snapshot) {
     const { settings } = snapshot;
-    const states = this.#items.map(({ slot }) => [slot.label(settings), slot.selected(settings), slot.variant?.(settings) ?? '']);
+    const states = this.#items.map(({ slot }) => [
+      slot.label(settings),
+      slot.selected(settings),
+      slot.variant?.(settings) ?? '',
+      slot.enabled?.(snapshot) ?? true,
+    ]);
     const key = JSON.stringify([settings.creative, states]);
     if (key === this.#lastState) return;
     this.#lastState = key;
     this.#root.hidden = !settings.creative;
     this.#items.forEach(({ slot, button, swatch, label }, i) => {
-      const [text, selected, variant] = states[i];
+      const [text, selected, variant, enabled] = states[i];
+      button.disabled = !enabled;
       label.textContent = text;
       button.title = slot.keyLabel ? `${text} (${STRINGS.creative.shortcut({ key: slot.keyLabel })})` : text;
       button.classList.toggle('is-selected', selected);

@@ -182,6 +182,16 @@ export const STRINGS = Object.freeze({
     clear: 'Limpar mapa',
     shortcut: ({ key }) => `atalho: ${key}`,
   }),
+  /** Virtual D-pad shown on touch screens. */
+  touch: Object.freeze({
+    dpad: 'Controle direcional: segure um botão para andar',
+    directions: Object.freeze({
+      up: 'Andar para cima',
+      down: 'Andar para baixo',
+      left: 'Andar para a esquerda',
+      right: 'Andar para a direita',
+    }),
+  }),
   /**
    * Narrator panel and messages. Message templates take already formatted
    * values (numbers with a decimal comma, terrain names in PT-BR).

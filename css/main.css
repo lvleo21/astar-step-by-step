@@ -823,3 +823,84 @@ body {
     animation-duration: 0s !important;
   }
 }
+
+/*
+ * Touch D-pad (coarse pointers only): bottom left, clear of the narrator
+ * (top left) and lifted above the hotbar by TouchDpad via --dpad-lift.
+ */
+.dpad {
+  --dpad-cell: 58px;
+  position: absolute;
+  bottom: calc(max(12px, env(safe-area-inset-bottom)) + var(--dpad-lift, 0px));
+  left: max(12px, env(safe-area-inset-left));
+  z-index: 1;
+  display: grid;
+  grid-template-columns: repeat(3, var(--dpad-cell));
+  grid-template-rows: repeat(3, var(--dpad-cell));
+  grid-template-areas:
+    '. up .'
+    'left . right'
+    '. down .';
+  gap: 4px;
+  padding: 6px;
+  border: 1px solid var(--overlay-line);
+  border-radius: 50%;
+  background: rgba(10, 20, 16, .28);
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.dpad[hidden] {
+  display: none;
+}
+
+/* Short landscape screens: the narrator fills the left side, so use the right. */
+@media (max-height: 540px) and (orientation: landscape) {
+  .dpad {
+    right: max(12px, env(safe-area-inset-right));
+    left: auto;
+  }
+}
+
+.dpad__button {
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border: 1px solid var(--overlay-line);
+  border-bottom-width: 4px;
+  border-radius: 12px;
+  background: var(--overlay);
+  color: var(--band-ink);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  box-shadow: 0 6px 20px rgba(0, 0, 0, .25);
+  touch-action: none;
+  cursor: pointer;
+}
+
+.dpad__button--up { grid-area: up; }
+.dpad__button--left { grid-area: left; }
+.dpad__button--right { grid-area: right; }
+.dpad__button--down { grid-area: down; }
+
+.dpad__button svg {
+  width: 26px;
+  height: 26px;
+  fill: currentColor;
+}
+
+.dpad__button--down svg { transform: rotate(180deg); }
+.dpad__button--left svg { transform: rotate(-90deg); }
+.dpad__button--right svg { transform: rotate(90deg); }
+
+.dpad__button.is-held {
+  border-color: var(--amber);
+  border-bottom-width: 1px;
+  background: rgba(245, 184, 46, .3);
+  color: var(--amber);
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, .35), 0 0 14px rgba(245, 184, 46, .45);
+  transform: translateY(3px);
+}

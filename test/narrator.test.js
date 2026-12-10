@@ -7,7 +7,7 @@ import { parseMap, recordEvents } from './helpers.js';
 
 function gameFrom(rows, options = {}) {
   const { grid, start, goal } = parseMap(rows);
-  return new Game({ grid, start, goal, ...options });
+  return new Game({ grid, start, goal, screen: null, ...options });
 }
 
 const terrainName = (key) => STRINGS.terrain[key] ?? key;

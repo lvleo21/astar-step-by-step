@@ -10,9 +10,10 @@ const OPEN_FIELD = [
   '..........',
 ];
 
+/** A game already playing (no screen), unless `options.screen` says otherwise. */
 function gameFrom(rows, options = {}) {
   const { grid, start, goal } = parseMap(rows);
-  return new Game({ grid, start, goal, ...options });
+  return new Game({ grid, start, goal, screen: null, ...options });
 }
 
 describe('Game: about screen', () => {

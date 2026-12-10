@@ -6,7 +6,7 @@ import { parseMap, recordEvents } from './helpers.js';
 
 function creativeGame(rows, settings = {}) {
   const { grid, start, goal } = parseMap(rows);
-  return new Game({ grid, start, goal, settings: { creative: true, ...settings } });
+  return new Game({ grid, start, goal, screen: null, settings: { creative: true, ...settings } });
 }
 
 /** Terrain of every cell, as ASCII rows (S/G drawn as grass). */
@@ -144,7 +144,7 @@ describe('Game: undo and redo', () => {
   });
 
   it('loading a map clears the history', () => {
-    const game = new Game({ cols: 29, rows: 17, settings: { creative: true } });
+    const game = new Game({ cols: 29, rows: 17, screen: null, settings: { creative: true } });
     const { flag, player } = game.snapshot();
     const free = [0, 1, 2].find((cell) => cell !== flag && cell !== player.cell);
     stroke(game, 'wall', [free]);

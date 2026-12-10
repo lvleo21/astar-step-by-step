@@ -7,7 +7,7 @@ import { parseMap } from './helpers.js';
 // (or two keys): the game must combine them the same way for every input.
 function gameFrom(rows, options = {}) {
   const { grid, start, goal } = parseMap(rows);
-  return new Game({ grid, start, goal, ...options });
+  return new Game({ grid, start, goal, screen: null, ...options });
 }
 
 const OPEN = [

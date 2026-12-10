@@ -3,6 +3,7 @@ import { GameSoundCues } from './audio/GameSoundCues.js';
 import { MusicPlayer } from './audio/MusicPlayer.js';
 import { Sfx } from './audio/Sfx.js';
 import { Game } from './core/Game.js';
+import { Screen } from './core/Screen.js';
 import { Settings } from './core/Settings.js';
 import { MapCatalog } from './core/maps/MapCatalog.js';
 import { STRINGS } from './i18n/strings.js';
@@ -32,6 +33,7 @@ import { SoundSection } from './ui/SoundSection.js';
 import { SoundToggles } from './ui/SoundToggles.js';
 import { ThemeControl } from './ui/ThemeControl.js';
 import { ThemeController } from './ui/ThemeController.js';
+import { TitleScreen } from './ui/TitleScreen.js';
 import { TouchDpad } from './ui/TouchDpad.js';
 import { ActorsLayer } from './ui/layers/ActorsLayer.js';
 import { BrushPreviewLayer } from './ui/layers/BrushPreviewLayer.js';
@@ -62,7 +64,9 @@ function boot() {
   const requestedMap = new URLSearchParams(window.location.search).get('map');
   const map = requestedMap && MapCatalog.has(requestedMap) ? requestedMap : 'u';
   const state = map === requestedMap ? { flagsCaptured: saved?.game?.flagsCaptured } : saved?.game;
-  const game = new Game({ cols, rows, map, seed: 1, settings: savedSettings, state });
+  // Every load starts on the title screen, except with ?map=<id>.
+  const screen = map === requestedMap ? null : Screen.TITLE;
+  const game = new Game({ cols, rows, map, seed: 1, settings: savedSettings, state, screen });
 
   const palette = new Palette();
   const renderer = new CanvasRenderer(canvas, palette)
@@ -119,6 +123,9 @@ function boot() {
   // About screen: shown whenever 'about' is the top screen; Voltar / Esc go back.
   const about = new AboutScreen(game, app);
 
+  // Title screen: shown on every load (except ?map=) and from the menu's Tela inicial; Enter = Iniciar.
+  const titleScreen = new TitleScreen(game, app);
+
   const loop = new GameLoop(game, renderer);
   loop.onFrame((snapshot) => narrator.update(snapshot));
   loop.onFrame((snapshot) => mapPicker.update(snapshot));
@@ -138,6 +145,7 @@ function boot() {
   window.astar.theme = theme;
   window.astar.autoSave = autoSave;
   window.astar.about = about;
+  window.astar.titleScreen = titleScreen;
 }
 
 boot();

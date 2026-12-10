@@ -327,6 +327,8 @@ body {
   line-height: 1.45;
   outline: none;
   animation: screen-card-in .2s ease-out;
+  /* The card is dark in both themes: dark scrollbars and form controls too. */
+  color-scheme: dark;
 }
 
 /* Tabbed cards keep one height, so switching tabs does not make the card jump. */
@@ -1257,11 +1259,6 @@ body {
   --key-cap-edge: rgba(255, 255, 255, .28);
 }
 
-.about-screen {
-  /* The card is dark in both themes: dark scrollbar too. */
-  color-scheme: dark;
-}
-
 .about-screen .screen-card__body {
   padding-top: 2px;
 }
@@ -1376,5 +1373,148 @@ body {
 
   .about__action {
     margin-bottom: 8px;
+  }
+}
+
+/*
+ * Title screen (src/ui/TitleScreen.js): the game's name in Pixelify Sans and
+ * the four buttons, in the shared screen card over a lighter backdrop, so
+ * the paused field still shows through. While the title screen is the bottom
+ * of the stack (.is-title-flow), only the sound buttons stay on screen, and
+ * they move into the corner the hidden gear leaves free.
+ */
+:root {
+  --title-backdrop: rgba(0, 0, 0, .52);
+  --title-glow: rgba(245, 184, 46, .35);
+  /* Full-screen title card on narrow screens: see-through, so the field still shows. */
+  --title-card-full: rgba(10, 20, 16, .5);
+  --title-button: rgba(10, 20, 16, .72);
+  --title-button-hover: rgba(40, 56, 48, .85);
+}
+
+.app.is-title-flow .narrator,
+.app.is-title-flow .settings-gear,
+.app.is-title-flow .pause-hud,
+.app.is-title-flow .hotbar,
+.app.is-title-flow .dpad {
+  display: none;
+}
+
+.app.is-title-flow .sound-toggles {
+  right: max(12px, env(safe-area-inset-right));
+}
+
+.screen-backdrop:has(> .title-screen) {
+  background: var(--title-backdrop);
+}
+
+.title-screen {
+  width: min(600px, 100%);
+  text-align: center;
+}
+
+.title-screen .screen-card__header {
+  padding: 30px 24px 6px;
+}
+
+.title-screen .screen-card__title {
+  font-size: clamp(40px, 10vw, 60px);
+  line-height: 1.05;
+  text-wrap: balance;
+  letter-spacing: .02em;
+  text-shadow: 0 3px 0 rgba(0, 0, 0, .45), 0 0 24px var(--title-glow);
+}
+
+.title-screen .screen-card__body {
+  padding: 0 24px 26px;
+}
+
+.title-screen__tagline {
+  margin: 10px auto 22px;
+  max-width: 30ch;
+  color: var(--band-mute);
+  font-size: 15px;
+}
+
+.title-screen__menu {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  max-width: 400px;
+  margin: 0 auto;
+}
+
+.title-screen__button {
+  width: 100%;
+  min-height: 48px;
+  font-size: 16px;
+}
+
+.title-screen__button:not(.screen-card__button--primary) {
+  background: var(--title-button);
+}
+
+.title-screen__button:not(.screen-card__button--primary):hover {
+  background: var(--title-button-hover);
+}
+
+.title-screen__button.screen-card__button--primary {
+  min-height: 56px;
+  font: 600 22px/1 var(--font-title);
+  letter-spacing: .04em;
+}
+
+.title-screen__button:focus-visible {
+  outline: 3px solid var(--band-ink);
+  outline-offset: 2px;
+}
+
+/* Full-screen card on narrow or short screens: content centred in it. */
+@media (max-width: 600px), (max-height: 540px) {
+  .title-screen {
+    width: 100%;
+    justify-content: center;
+    background: var(--title-card-full);
+    box-shadow: none;
+  }
+
+  .title-screen .screen-card__header {
+    padding-top: var(--corner-row);
+  }
+
+  .title-screen .screen-card__body {
+    flex: none;
+    width: min(400px, 100%);
+    margin: 0 auto;
+  }
+
+  .title-screen .screen-card__button {
+    flex: none;
+  }
+}
+
+/* Short landscape phones: a smaller title and the buttons in two columns, so everything fits. */
+@media (max-height: 420px) {
+  .title-screen .screen-card__header {
+    padding-top: 12px;
+  }
+
+  .title-screen .screen-card__title {
+    font-size: 40px;
+  }
+
+  .title-screen__tagline {
+    margin: 6px auto 12px;
+  }
+
+  .title-screen__menu {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+
+  .title-screen__button,
+  .title-screen__button.screen-card__button--primary {
+    min-height: 44px;
   }
 }

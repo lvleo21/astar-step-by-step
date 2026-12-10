@@ -36,7 +36,10 @@ export class Narrator {
       if (to !== this.#terrainCell) this.#terrainCell = -1;
     });
     source.on('paused', () => this.#say('pause', STRINGS.stepMode.paused));
-    source.on('resumed', () => this.#say('pause', STRINGS.stepMode.resumed));
+    // Leaving the title screen on load is not a resume: the intro keeps speaking.
+    source.on('resumed', () => {
+      if (this.#message.kind !== 'intro') this.#say('pause', STRINGS.stepMode.resumed);
+    });
     source.on('searchStepped', (payload) => this.#onSearchStepped(payload));
     source.on('scoreboardUpdated', (payload) => {
       const message = this.#commentary.comment(payload);

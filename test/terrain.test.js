@@ -9,7 +9,7 @@ import { parseMap, recordEvents } from './helpers.js';
 
 function gameFrom(rows, options = {}) {
   const { grid, start, goal } = parseMap(rows);
-  return new Game({ grid, start, goal, ...options });
+  return new Game({ grid, start, goal, screen: null, ...options });
 }
 
 /** Ticks needed to cross into the first cell to the right, checked to the millisecond. */
@@ -119,7 +119,7 @@ describe('Game: swamp map', () => {
   });
 
   it('can be loaded over another map and walked on', () => {
-    const game = new Game({ cols: 29, rows: 17 });
+    const game = new Game({ cols: 29, rows: 17, screen: null });
     const events = recordEvents(game);
     game.loadMap('swamp');
     assert.deepEqual(events.of('mapLoaded'), [{ map: 'swamp' }]);

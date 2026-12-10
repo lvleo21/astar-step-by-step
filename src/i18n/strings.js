@@ -351,6 +351,7 @@ export const STRINGS = Object.freeze({
         { keys: ['P'], action: 'Pausa leve: o campo fica à vista e a barrinha mostra Passo e Continuar. P de novo continua.' },
         { keys: [{ keys: '→', spoken: 'seta para a direita' }], action: 'Na pausa leve, Passo: a busca examina mais uma casa. Segure para repetir.' },
         { keys: ['Esc'], action: 'Abre o menu de pausa. Nas telas (menu, Sobre...), volta.' },
+        { keys: ['Enter'], action: 'Na tela inicial, Iniciar.' },
         { keys: ['C'], action: 'Liga e desliga o modo criativo.' },
       ],
       creative: [
@@ -369,5 +370,26 @@ export const STRINGS = Object.freeze({
     repoUrl: 'https://github.com/lvleo21/astar-step-by-step',
     repoText: 'github.com/lvleo21/astar-step-by-step',
     newTab: '(abre em nova aba)',
+  }),
+  /**
+   * Title screen (its heading is STRINGS.title), the settings screen opened
+   * from it and the pause menu button that goes back to it.
+   */
+  titleScreen: Object.freeze({
+    tagline: 'Leve o explorador até a bandeira e veja a busca pensar, casa por casa.',
+    menuLabel: 'Menu da tela inicial',
+    start: 'Iniciar',
+    startHint: 'Jogar, continuando de onde você parou (Enter)',
+    settings: 'Configurações',
+    settingsHint: 'Ajustar a busca, os mapas, o jogo e o som antes de jogar',
+    about: 'Sobre',
+    aboutHint: 'O que é o jogo, de onde vem a ideia, atalhos e créditos',
+    guide: 'Como funcionam os algoritmos',
+    guideHint: 'Explicação da busca, do A*, de Dijkstra, da Gulosa, das heurísticas e dos custos',
+    settingsTitle: 'Configurações',
+    back: 'Voltar',
+    backHint: 'Voltar à tela inicial (Esc)',
+    toTitle: 'Tela inicial',
+    toTitleHint: 'Voltar à tela inicial sem perder o jogo',
   }),
 });

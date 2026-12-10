@@ -7,7 +7,7 @@ import { recordEvents } from './helpers.js';
 
 /** A game on the empty map with a short wall stroke, the flag moved and one flag captured. */
 function playedGame() {
-  const game = new Game({ cols: 20, rows: 12, map: 'empty', settings: { creative: true } });
+  const game = new Game({ cols: 20, rows: 12, map: 'empty', screen: null, settings: { creative: true } });
   const { cols, player } = game.snapshot();
   // Wall stroke two rows below the explorer.
   game.beginStroke('wall', player.cell + 2 * cols);
@@ -145,7 +145,7 @@ describe('Game: export and restore state', () => {
   });
 
   it('exports a JSON-safe copy that later edits do not change', () => {
-    const game = new Game({ cols: 20, rows: 12, map: 'empty', settings: { creative: true } });
+    const game = new Game({ cols: 20, rows: 12, map: 'empty', screen: null, settings: { creative: true } });
     const saved = game.exportState();
     assert.deepEqual(JSON.parse(JSON.stringify(saved)), saved);
     const { player, cols } = game.snapshot();

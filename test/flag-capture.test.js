@@ -6,7 +6,7 @@ import { parseMap, recordEvents } from './helpers.js';
 
 function gameFrom(rows, options = {}) {
   const { grid, start, goal } = parseMap(rows);
-  return new Game({ grid, start, goal, ...options });
+  return new Game({ grid, start, goal, screen: null, ...options });
 }
 
 const DIRECTIONS = { '1,0': 'right', '-1,0': 'left', '0,1': 'down', '0,-1': 'up' };

@@ -130,9 +130,14 @@ export class ScreenCard {
     }
   }
 
-  /** Focus that lands outside the card (a click on the field, a corner button) comes back in. */
+  /**
+   * Focus that lands outside the card (a click on the field, a corner button)
+   * comes back in. Focus moving into another screen card is left alone: when
+   * one screen replaces another, the new one may show before the old one hides.
+   */
   #keepFocusInside(event) {
     if (this.#card.contains(event.target)) return;
+    if (event.target instanceof Element && event.target.closest('.screen-card')) return;
     (this.#focusables()[0] ?? this.#card).focus();
   }
 

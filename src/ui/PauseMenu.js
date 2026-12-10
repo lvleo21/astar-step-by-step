@@ -5,11 +5,11 @@ import { Tabs } from './Tabs.js';
 
 /**
  * Pause menu: the settings tabs (Busca · Mapas · Jogo · Som) in a centred
- * ScreenCard, with Continuar, Passo a passo and Tela inicial. It follows the
- * Game's top screen (screenChanged): shown while it is 'menu' or 'settings',
- * hidden otherwise, and every button goes through Game commands. Other
- * features fill the tabs through addTab(id, label), which returns the panel
- * to fill.
+ * ScreenCard, with Continuar, Passo a passo, Como funcionam os algoritmos and
+ * Tela inicial. It follows the Game's top screen (screenChanged): shown while
+ * it is 'menu' or 'settings', hidden otherwise, and every button goes through
+ * Game commands. Other features fill the tabs through addTab(id, label), which
+ * returns the panel to fill.
  *
  * The settings screen opened from the title screen shows the same tabs
  * without the game buttons: only Voltar, which goes back to the title screen.
@@ -30,6 +30,8 @@ export class PauseMenu {
   #resume;
   /** Voltar, shown instead of the game buttons on the settings screen. */
   #back;
+  /** "Como funcionam os algoritmos": focused again when the guide goes back to the menu. */
+  #guide;
 
   /**
    * @param {import('../core/Game.js').Game} game
@@ -44,14 +46,15 @@ export class PauseMenu {
 
     this.#resume = PauseMenu.#button('screen-card__button screen-card__button--primary', t.resume, t.resumeHint, () => game.back());
     const step = PauseMenu.#button('screen-card__button', t.stepMode, t.stepModeHint, () => game.enterStepMode());
-    this.#card.actions.append(this.#resume, step);
     const title = STRINGS.titleScreen;
+    this.#guide = PauseMenu.#button('screen-card__button', title.guide, title.guideHint, () => game.openScreen(Screen.GUIDE));
+    this.#card.actions.append(this.#resume, step, this.#guide);
     const toTitle = PauseMenu.#button('screen-card__button', title.toTitle, title.toTitleHint, () => game.goToTitle());
     this.#back = PauseMenu.#button('screen-card__button screen-card__button--primary', title.back, title.backHint, () => game.back());
     this.#card.actions.append(toTitle, this.#back);
 
-    game.on('screenChanged', ({ screen }) => this.#render(screen));
-    this.#render(game.screen);
+    game.on('screenChanged', ({ screen, previous }) => this.#render(screen, previous));
+    this.#render(game.screen, null);
   }
 
   /**
@@ -73,7 +76,7 @@ export class PauseMenu {
     this.#tabs.select(id);
   }
 
-  #render(screen) {
+  #render(screen, previous) {
     const mode = PauseMenu.#MODES[screen];
     if (!mode) {
       this.#card.hide();
@@ -83,7 +86,8 @@ export class PauseMenu {
     for (const button of this.#card.actions.children) {
       /** @type {HTMLElement} */ (button).hidden = mode.actions === (button === this.#back);
     }
-    this.#card.show(mode.actions ? this.#resume : (this.#tabs.activeTab ?? undefined));
+    const focus = previous === Screen.GUIDE ? this.#guide : this.#resume;
+    this.#card.show(mode.actions ? focus : (this.#tabs.activeTab ?? undefined));
   }
 
   static #button(className, text, title, onClick) {

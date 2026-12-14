@@ -2,7 +2,25 @@
 
 Jogo no navegador que ensina o algoritmo A* brincando. Você leva o explorador azul até a bandeira âmbar, e a cada passo a melhor rota é recalculada e desenhada em coral. Uma onda mostra a ordem em que a busca examinou as casas, e um narrador explica o que ela fez e por quê.
 
-<!-- MEDIA -->
+![Explorador andando até a bandeira enquanto a rota é recalculada a cada passo](https://github.com/user-attachments/assets/e034710c-c7c7-4c54-88c8-68cab5df9289)
+
+https://github.com/user-attachments/assets/c73ef284-b7ac-4463-8e4e-e3f2a524699e
+
+## Telas
+
+<table>
+  <tr>
+    <td><img src="https://github.com/user-attachments/assets/0bc23824-cfa8-4cdb-a1d0-b16224dd938e" alt="Tela inicial do jogo" width="100%"></td>
+    <td><img src="https://github.com/user-attachments/assets/189c2795-46f1-4aa1-b48a-0f0ed01eba98" alt="Pausa leve com o passo a passo e o narrador explicando a busca" width="100%"></td>
+  </tr>
+  <tr>
+    <td><img src="https://github.com/user-attachments/assets/1e823fe3-54cd-45a4-a624-01fef01a66bd" alt="Guia Como funcionam os algoritmos" width="100%"></td>
+    <td><img src="https://github.com/user-attachments/assets/f849b243-428a-4de8-a1e5-6c372d8518cf" alt="Menu de pausa" width="100%"></td>
+  </tr>
+  <tr>
+    <td colspan="2"><img src="https://github.com/user-attachments/assets/03c00541-f711-461e-ad06-05c28d7e7d55" alt="Modo criativo com a barra de ferramentas" width="100%"></td>
+  </tr>
+</table>
 
 ## Índice
 
